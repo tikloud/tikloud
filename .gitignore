@@ -41,3 +41,6 @@ reports/
 
 # Logs
 *.log
+
+# Backups
+backups/

@@ -1,0 +1,95 @@
+# Runbook
+
+Operational procedures. See [deploy.md](deploy.md) for deployment and
+environment configuration.
+
+## Database backup
+
+`scripts/db_backup.sh` writes a timestamped PostgreSQL custom-format dump. It
+uses `DATABASE_URL` when set and otherwise falls back to the compose `db`
+service.
+
+```bash
+# Against a managed database / any host with pg_dump installed:
+DATABASE_URL=postgres://user:pass@host:5432/tikloud ./scripts/db_backup.sh
+
+# Against the local compose database:
+./scripts/db_backup.sh
+```
+
+Dumps are written to `backups/tikloud-<UTC timestamp>.dump` (override with
+`BACKUP_DIR`). The script sets `set -euo pipefail` and a restrictive umask.
+Copy dumps off the host and verify them regularly; a backup that has never been
+restored is not a backup.
+
+Verify a dump without restoring it:
+
+```bash
+pg_restore --list backups/tikloud-20260101T000000Z.dump | head
+```
+
+## Database restore
+
+Stop application traffic (or scale the app to zero) before restoring.
+
+1. Create an empty target database if necessary.
+2. Restore the dump:
+
+   ```bash
+   pg_restore \
+     --clean --if-exists \
+     --no-owner --no-privileges \
+     --dbname="$DATABASE_URL" \
+     backups/tikloud-20260101T000000Z.dump
+   ```
+
+   For the compose database:
+
+   ```bash
+   docker compose exec -T db \
+     pg_restore --clean --if-exists --no-owner --no-privileges \
+     --username="${POSTGRES_USER:-tikloud}" \
+     --dbname="${POSTGRES_DB:-tikloud}" \
+     < backups/tikloud-20260101T000000Z.dump
+   ```
+
+3. Verify migrations are applied and the application starts:
+
+   ```bash
+   python manage.py showmigrations
+   curl -fsS http://localhost:8000/readyz
+   ```
+
+4. Restore traffic and confirm `/healthz` and `/readyz` return `200`.
+
+`--clean` drops existing objects before recreating them. Restoring over a live
+database can destroy data, so confirm the target first.
+
+## Health endpoints
+
+```bash
+curl -i http://localhost:8000/healthz   # 200, no database access
+curl -i http://localhost:8000/readyz    # 200, or 503 if the database is down
+```
+
+## Request IDs
+
+Every response includes `X-Request-ID`. Callers may supply their own value; it
+is reused and logged. Use it to correlate a user report with application logs.
+
+When `LOG_FORMAT=json`, each log line is a JSON object containing `request_id`,
+`level`, `logger`, `message`, and `time`.
+
+## Sentry
+
+Set `SENTRY_DSN` (plus `SENTRY_ENVIRONMENT` and `SENTRY_RELEASE`) on the
+application. Events are sent only from the production settings module; local
+development never requires or initialises the SDK.
+
+## Container health
+
+The image's `HEALTHCHECK` calls `/healthz` every 30 seconds. Inspect it with:
+
+```bash
+docker inspect --format='{{json .State.Health}}' <container>
+```

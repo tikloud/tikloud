@@ -4,6 +4,7 @@ Everything security-sensitive is required from the environment rather than
 defaulted, so a misconfigured deployment fails fast at startup.
 """
 
+import sentry_sdk
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
@@ -59,3 +60,23 @@ MAILERS = {
         },
     },
 }
+
+# Error reporting. Sentry is opt-in: without SENTRY_DSN nothing is initialised.
+# As of sentry-sdk 3.x the former ``send_default_pii=False`` option is expressed
+# through ``data_collection``: disable user identity, cookies, headers, bodies,
+# and query strings so no personally identifiable data is sent.
+SENTRY_DSN = env("SENTRY_DSN", default="")  # noqa: F405
+if SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=env("SENTRY_ENVIRONMENT", default="production"),  # noqa: F405
+        release=env("SENTRY_RELEASE", default=None),  # noqa: F405
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "off"}},
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+        },
+        traces_sample_rate=env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0),  # noqa: F405
+    )

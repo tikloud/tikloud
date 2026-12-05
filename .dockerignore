@@ -6,10 +6,13 @@ venv
 .env.*
 !.env.example
 .agents
+.mypy_cache
 .pytest_cache
 .ruff_cache
+.vscode
 .coverage
 .coverage.*
+reports
 htmlcov
 __pycache__
 *.py[cod]

@@ -20,6 +20,13 @@ env = environ.Env(
     TIME_ZONE=(str, "UTC"),
     DEFAULT_FROM_EMAIL=(str, "tikloud <noreply@localhost>"),
     SERVER_EMAIL=(str, "root@localhost"),
+    KEYSTONE_TIMEOUT=(int, 10),
+    KEYSTONE_CONNECT_RETRIES=(int, 1),
+    KEYSTONE_VERIFY_TLS=(bool, True),
+    KEYSTONE_VALIDATE_INTERVAL=(int, 300),
+    AXES_ENABLED=(bool, True),
+    AXES_FAILURE_LIMIT=(int, 5),
+    AXES_COOLOFF_TIME=(int, 1),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
@@ -37,6 +44,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "axes",
     "accounts",
     "ops",
     "pages",
@@ -49,8 +57,10 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.KeystoneSessionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -80,23 +90,50 @@ DATABASES = {"default": env.db()}
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=0)
 
 # Authentication
+#
+# Every login is validated by OpenStack Keystone. There is deliberately no
+# local password backend: Keystone owns credentials and password policy.
 
 AUTH_USER_MODEL = "accounts.User"
 
-AUTH_PASSWORD_VALIDATORS = [
-    {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    },
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "accounts.backends.KeystoneBackend",
 ]
+
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+
+# Keystone usernames are unique per domain, not globally, so Django's
+# USERNAME_FIELD uniqueness check does not apply. The backend enforces the
+# domain scope and the model has a (domain_id, username) unique constraint.
+SILENCED_SYSTEM_CHECKS = ["auth.W004"]
+
+# Keystone (OpenStack identity v3). Production overrides these guards in
+# ``production.py``; the empty default keeps the local checks importable.
+KEYSTONE_AUTH_URL: str = env.str("KEYSTONE_AUTH_URL", default="").rstrip("/")
+KEYSTONE_USER_DOMAIN: str = env.str("KEYSTONE_USER_DOMAIN", default="Default")
+KEYSTONE_PROJECT: str = env.str("KEYSTONE_PROJECT", default="")
+KEYSTONE_PROJECT_DOMAIN: str = env.str("KEYSTONE_PROJECT_DOMAIN", default=KEYSTONE_USER_DOMAIN)
+KEYSTONE_TIMEOUT: int = env.int("KEYSTONE_TIMEOUT", default=10)
+KEYSTONE_CONNECT_RETRIES: int = env.int("KEYSTONE_CONNECT_RETRIES", default=1)
+KEYSTONE_VERIFY_TLS: bool = env.bool("KEYSTONE_VERIFY_TLS", default=True)
+KEYSTONE_INTERFACE: str = env.str("KEYSTONE_INTERFACE", default="public")
+KEYSTONE_REGION: str = env.str("KEYSTONE_REGION", default="")
+KEYSTONE_VALIDATE_INTERVAL: int = env.int("KEYSTONE_VALIDATE_INTERVAL", default=300)
+KEYSTONE_STAFF_ROLES: list[str] = env.list("KEYSTONE_STAFF_ROLES", default=[])
+KEYSTONE_SUPERUSER_ROLES: list[str] = env.list("KEYSTONE_SUPERUSER_ROLES", default=[])
+# JSON object mapping a Keystone role to one or more local group names, e.g.
+# {"cloud-admin": ["Operators", "Support"]}. Unmapped roles keep their name.
+KEYSTONE_ROLE_MAP: dict[str, list[str]] = env.json("KEYSTONE_ROLE_MAP", default={})
+
+# django-axes protects all login forms, including the Django admin.
+AXES_ENABLED: bool = env.bool("AXES_ENABLED", default=True)
+AXES_FAILURE_LIMIT: int = env.int("AXES_FAILURE_LIMIT", default=5)
+AXES_COOLOFF_TIME: int = env.int("AXES_COOLOFF_TIME", default=1)
+AXES_LOCKOUT_PARAMETERS: list[list[str]] = [["ip_address", "username"]]
+AXES_RESET_ON_SUCCESS = True
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

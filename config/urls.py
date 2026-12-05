@@ -9,6 +9,7 @@ from django.urls import URLPattern, URLResolver, include, path
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("admin/", admin.site.urls),
+    path("accounts/", include("accounts.urls")),
     path("", include("ops.urls")),
     path("", include("pages.urls")),
 ]
@@ -27,4 +28,9 @@ def handler500(request: HttpRequest) -> HttpResponse:
 
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    import debug_toolbar
+
+    urlpatterns += [
+        path("__debug__/", include(debug_toolbar.urls)),
+        *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
+    ]

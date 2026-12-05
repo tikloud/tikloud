@@ -15,6 +15,7 @@ Required:
 | `DATABASE_URL` | `postgres://user:password@host:5432/database`. |
 | `DEFAULT_FROM_EMAIL` | Envelope/from address for application mail. |
 | `SERVER_EMAIL` | Address used for error mail (defaults to a local root address). |
+| `KEYSTONE_AUTH_URL` | Keystone v3 endpoint. Must be `https://` or startup fails. TLS verification cannot be disabled. |
 
 Commonly set:
 
@@ -31,6 +32,21 @@ Commonly set:
 | `SENTRY_ENVIRONMENT` | `production` | Sentry environment tag. |
 | `SENTRY_RELEASE` | unset | Usually the git SHA or image tag. |
 | `SENTRY_TRACES_SAMPLE_RATE` | `0` | `0` disables performance tracing. |
+| `KEYSTONE_USER_DOMAIN` | `Default` | Domain used for password authentication. |
+| `KEYSTONE_PROJECT` | empty | Project scope for tokens; empty is unscoped. |
+| `KEYSTONE_PROJECT_DOMAIN` | user domain | Domain of the project. |
+| `KEYSTONE_TIMEOUT` | `10` | Keystone HTTP timeout. |
+| `KEYSTONE_CONNECT_RETRIES` | `1` | Connection retries. |
+| `KEYSTONE_VERIFY_TLS` | `true` | Must remain `true` in production. |
+| `KEYSTONE_INTERFACE` | `public` | Catalog interface for downstream calls. |
+| `KEYSTONE_REGION` | empty | Optional region restriction. |
+| `KEYSTONE_VALIDATE_INTERVAL` | `300` | Seconds between token revalidations. |
+| `KEYSTONE_STAFF_ROLES` | empty | Keystone roles that grant Django admin access. |
+| `KEYSTONE_SUPERUSER_ROLES` | empty | Keystone roles that grant superuser access. |
+| `KEYSTONE_ROLE_MAP` | `{}` | JSON mapping of Keystone roles to local groups. |
+| `AXES_ENABLED` | `true` | Keep enabled: protects app and admin logins. |
+| `AXES_FAILURE_LIMIT` | `5` | Failed attempts before lockout. |
+| `AXES_COOLOFF_TIME` | `1` | Lockout duration in hours. |
 
 Gunicorn (all optional):
 
@@ -46,6 +62,31 @@ Gunicorn (all optional):
 | `GUNICORN_ACCESS_LOG` | `-` (stdout) |
 | `GUNICORN_ERROR_LOG` | `-` (stderr) |
 | `GUNICORN_FORWARDED_ALLOW_IPS` | `*` (restrict to your proxy in production) |
+
+## Identity configuration
+
+There is no local password authentication and no local superuser. Before the
+first deploy, decide which Keystone roles may administer tikloud:
+
+```dotenv
+KEYSTONE_STAFF_ROLES=cloud-admin
+KEYSTONE_SUPERUSER_ROLES=cloud-admin
+KEYSTONE_ROLE_MAP={"cloud-admin": ["Operators"], "reader": ["ReadOnly"]}
+```
+
+Staff/superuser flags are derived from these roles at login and are read-only in
+the admin. To revoke access, remove the role in Keystone (and optionally clear
+`is_active` in the admin for an immediate block). See [auth.md](auth.md).
+
+The application must be able to reach Keystone from every web and migration
+container. A Keystone outage does not crash the app: `/healthz` and `/readyz`
+still report the process and database state, and login shows a distinct
+identity-service error. Token revocation on logout is best-effort; an
+unreachable Keystone never blocks ending the local session.
+
+`KEYSTONE_AUTH_URL` is required. Production startup fails on a missing URL, a
+non-HTTPS URL, or `KEYSTONE_VERIFY_TLS=false`. The image build supplies a
+throwaway HTTPS URL for `collectstatic` only.
 
 ## Build the image
 
@@ -90,9 +131,13 @@ change.
 
 The image defines a `HEALTHCHECK` that calls `/healthz` with Python's standard
 library (no `curl` in the image), using a `Host` header taken from
-`ALLOWED_HOSTS` so it works behind any configured hostname. Point your load
-balancer or orchestrator's readiness probe at `/readyz` and its liveness probe
-at `/healthz`.
+`ALLOWED_HOSTS` and `X-Forwarded-Proto: https` so the HTTPS redirect does not
+turn the probe into a `301`. Point your load balancer or orchestrator's
+readiness probe at `/readyz` and its liveness probe at `/healthz`.
+
+`/readyz` deliberately checks only the database. Keystone outages do not make
+the application unready to serve pages; login surfaces a distinct identity
+service error instead. See [auth.md](auth.md).
 
 Both endpoints are public and unauthenticated by design; do not put sensitive
 information in their responses.

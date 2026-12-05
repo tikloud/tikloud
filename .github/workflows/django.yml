@@ -19,6 +19,7 @@ concurrency:
 env:
   SECRET_KEY: ci-only-not-a-real-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz
   DATABASE_URL: postgres://tikloud:tikloud@localhost:5432/tikloud
+  KEYSTONE_AUTH_URL: https://keystone.example.com/v3
 
 jobs:
   lint:

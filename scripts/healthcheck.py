@@ -29,7 +29,11 @@ def main() -> int:
     try:
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
-            connection.request("GET", "/healthz", headers={"Host": host})
+            connection.request(
+                "GET",
+                "/healthz",
+                headers={"Host": host, "X-Forwarded-Proto": "https"},
+            )
             return 0 if connection.getresponse().status == 200 else 1
         finally:
             connection.close()

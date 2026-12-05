@@ -29,6 +29,7 @@ RUN mkdir -p /app/staticfiles /app/media \
     && DJANGO_SETTINGS_MODULE=config.settings.production \
        SECRET_KEY="${SECRET_KEY}" \
        ALLOWED_HOSTS="${ALLOWED_HOSTS}" \
+       KEYSTONE_AUTH_URL="https://keystone.invalid/v3" \
        python manage.py collectstatic --noinput \
     && chown -R app:app /app
 

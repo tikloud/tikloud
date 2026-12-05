@@ -18,11 +18,16 @@ cp .env.example .env  # then set SECRET_KEY in .env
 
 make db-up            # docker compose up -d db
 make migrate
-.venv/bin/python manage.py createsuperuser
-make run
+make fake-keystone    # terminal 1: development-only Keystone on :5000
+make run              # terminal 2
 ```
 
-Open http://localhost:8000/ for the home page and http://localhost:8000/admin/ for the admin.
+Open http://localhost:8000/ for the home page and http://localhost:8000/admin/
+for the admin. Sign in with any username and password `password`; `admin` or
+`cloud-admin` receives the `admin` role. There is no local superuser and no
+`createsuperuser` step: every login is validated by Keystone. See
+[docs/auth.md](docs/auth.md) for a real Keystone deployment and the role
+mapping.
 
 `make` uses `.venv/bin/python` and `.venv/bin/pip` directly, so activating the
 virtualenv is optional. See [docs/setup.md](docs/setup.md) for every Make target,
@@ -55,6 +60,15 @@ Environment variables are read from `.env` (see `.env.example`):
 | `DATABASE_URL` | e.g. `postgres://user:pass@host:5432/db`. |
 | `CONN_MAX_AGE` | Database connection reuse in seconds (default 0 local, 60 production). |
 | `TIME_ZONE` | Defaults to `UTC`. |
+| `KEYSTONE_AUTH_URL` | Keystone v3 URL, e.g. `https://keystone.example.com/v3`. Required and HTTPS-only in production. |
+| `KEYSTONE_USER_DOMAIN` | User domain (default `Default`). |
+| `KEYSTONE_PROJECT`, `KEYSTONE_PROJECT_DOMAIN` | Optional project scope for tokens. |
+| `KEYSTONE_TIMEOUT`, `KEYSTONE_CONNECT_RETRIES`, `KEYSTONE_VERIFY_TLS` | Transport settings; TLS verification is mandatory in production. |
+| `KEYSTONE_INTERFACE`, `KEYSTONE_REGION` | Catalog interface and optional region for downstream OpenStack calls. |
+| `KEYSTONE_VALIDATE_INTERVAL` | Seconds between token revalidations (default `300`). |
+| `KEYSTONE_STAFF_ROLES`, `KEYSTONE_SUPERUSER_ROLES` | Keystone roles that grant Django admin/superuser access. |
+| `KEYSTONE_ROLE_MAP` | JSON object mapping Keystone roles to local groups. |
+| `AXES_ENABLED`, `AXES_FAILURE_LIMIT`, `AXES_COOLOFF_TIME` | Login lockout; defaults `true`, `5`, `1` hour. |
 | `LOG_LEVEL` | Defaults to `INFO`. |
 | `LOG_FORMAT` | `plain` (default) or `json` for structured logs. |
 | `DEFAULT_FROM_EMAIL` | From address for application email. |
@@ -64,6 +78,22 @@ Environment variables are read from `.env` (see `.env.example`):
 | `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`, `SENTRY_TRACES_SAMPLE_RATE` | Sentry tags and tracing (default `production`, unset, `0`). |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | SMTP settings used in production. |
 | `GUNICORN_*` | Bind, workers, timeouts, request recycling, and logs; see `gunicorn.conf.py`. |
+
+## Authentication
+
+All application and Django admin authentication goes through OpenStack Keystone
+v3 using `keystoneauth1`. Local passwords, password validators, and local
+superusers are intentionally absent. The local user row is keyed by the Keystone
+user UUID, roles are refreshed at every login, and staff/superuser access comes
+only from `KEYSTONE_STAFF_ROLES` / `KEYSTONE_SUPERUSER_ROLES`.
+
+Tokens are stored server-side in the Django session and used for downstream
+OpenStack calls. Expired or revoked tokens end the session; a Keystone outage is
+reported as a service-unavailable login error. `django-axes` locks out repeated
+failed attempts for both the application and admin login forms.
+
+See [docs/auth.md](docs/auth.md) for the login flow, role mapping, session
+lifecycle, downstream calls, and the development-only fake Keystone.
 
 ## Health endpoints
 
@@ -104,6 +134,7 @@ through custom handlers in `config/urls.py`.
 ```bash
 make migrate          # apply database migrations
 make makemigrations   # create migrations from model changes
+make fake-keystone    # development-only Keystone v3 server on :5000
 make test             # pytest + coverage, serial (matches CI)
 make test-fast        # pytest -n auto (pytest-xdist)
 make lint             # ruff check .
@@ -154,13 +185,17 @@ Dependencies are declared in `requirements/*.in` and compiled with pip-tools
 regenerate the lock file:
 
 ```bash
-pip-compile --generate-hashes --no-strip-extras \
+pip-compile --generate-hashes --no-strip-extras --allow-unsafe \
   --output-file=requirements/base.txt requirements/base.in
 pip-compile --generate-hashes --no-strip-extras --allow-unsafe \
   --output-file=requirements/dev.txt requirements/dev.in
-pip-compile --generate-hashes --no-strip-extras \
+pip-compile --generate-hashes --no-strip-extras --allow-unsafe \
   --output-file=requirements/production.txt requirements/production.in
 ```
+
+`keystoneauth1` depends on `pbr`, which requires `setuptools` at install time.
+`--allow-unsafe` pins those build-time packages so `pip install
+--require-hashes` works in a clean environment and in the production image.
 
 Commit the `.in` and `.txt` files together. CI installs the hashed locks and
 runs `pip-audit` on every pull request and weekly.
@@ -169,7 +204,7 @@ runs `pip-audit` on every pull request and weekly.
 
 ```
 config/            settings, URLs, WSGI/ASGI entrypoints, middleware, logging
-accounts/          custom user model (AUTH_USER_MODEL)
+accounts/          Keystone auth backend, user model, views, session middleware
 ops/               /healthz and /readyz probes
 pages/             template-rendered pages
 templates/         project-level templates, including 403/404/500 pages
@@ -190,8 +225,10 @@ gunicorn.conf.py   env-driven Gunicorn configuration
   setup, debug toolbar, parallel tests, and common issues.
 - [docs/deploy.md](docs/deploy.md) — environment variables, image build, release
   steps, probes, rollback, and the local-media-volume decision.
+- [docs/auth.md](docs/auth.md) — Keystone login, role mapping, token lifecycle,
+  admin access, downstream calls, and local development.
 - [docs/runbook.md](docs/runbook.md) — database backup and restore, health
-  checks, request IDs, Sentry, and container health.
+  checks, identity outages, request IDs, Sentry, and container health.
 - [docs/migrations.md](docs/migrations.md) — `lock_timeout`,
   `AddIndexConcurrently`, schema/data separation, and short `RunPython`
   transactions.
@@ -203,8 +240,13 @@ gunicorn.conf.py   env-driven Gunicorn configuration
 Run the full stack (database + Django dev server):
 
 ```bash
+make fake-keystone   # terminal 1: Keystone on the host
 docker compose up --build
 ```
+
+The compose web service reaches the host fake Keystone through
+`host.docker.internal`. For a real cloud, override `KEYSTONE_AUTH_URL` (and the
+role mappings) in the compose environment.
 
 Build and run the production image:
 
@@ -213,8 +255,12 @@ docker build -t tikloud .
 docker run --rm -p 8000:8000 --env-file .env \
   -e DJANGO_SETTINGS_MODULE=config.settings.production \
   -e ALLOWED_HOSTS=localhost,127.0.0.1 \
+  -e KEYSTONE_AUTH_URL=https://keystone.example.com/v3 \
   tikloud
 ```
+
+The production settings refuse to start without an `https://`
+`KEYSTONE_AUTH_URL` and with `KEYSTONE_VERIFY_TLS=false`.
 
 The image is based on a digest-pinned `python:3.15-slim`, installs the hashed
 production lock with a BuildKit pip cache mount, and bakes

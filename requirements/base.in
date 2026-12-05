@@ -1,5 +1,7 @@
 Django==6.1.4
+django-axes==9.1.0
 django-environ==0.14.0
+keystoneauth1==5.20.0
 psycopg[binary]==3.3.9
 sentry-sdk==3.0.2
 whitenoise==6.12.0

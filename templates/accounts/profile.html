@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | tikloud{% endblock %}
+
+{% block content %}
+  <h1>Profile</h1>
+
+  <dl class="profile">
+    <dt>Username</dt>
+    <dd>{{ user.username }}</dd>
+
+    <dt>Domain</dt>
+    <dd>{{ user.domain_name }}</dd>
+
+    <dt>Display name</dt>
+    <dd>{{ user.display_name|default:"—" }}</dd>
+
+    <dt>Email</dt>
+    <dd>{{ user.email|default:"—" }}</dd>
+
+    {% if keystone_session %}
+      <dt>Project</dt>
+      <dd>{{ keystone_session.project_name|default:"—" }}</dd>
+
+      <dt>Roles</dt>
+      <dd>{{ keystone_session.sorted_roles|join:", "|default:"—" }}</dd>
+
+      <dt>Token expires</dt>
+      <dd>{{ keystone_session.expires_at|date:"Y-m-d H:i:s T" }}</dd>
+    {% endif %}
+  </dl>
+
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit">Sign out</button>
+  </form>
+{% endblock %}

@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: install db-up db-down migrate makemigrations run test test-fast lint format types pre-commit audit check release-check
+.PHONY: install db-up db-down migrate makemigrations run fake-keystone test test-fast lint format types pre-commit audit check release-check
 
 install: ## Install the development lock file into the virtualenv.
 	$(PIP) install -r requirements/dev.txt
@@ -20,6 +20,9 @@ makemigrations: ## Create new migrations from model changes.
 
 run: ## Run the local development server.
 	$(PYTHON) manage.py runserver
+
+fake-keystone: ## Run the development-only fake Keystone v3 server (127.0.0.1:5000).
+	$(PYTHON) scripts/fake_keystone.py
 
 test: ## Run the test suite serially (matches CI).
 	$(PYTHON) -m pytest
@@ -49,4 +52,5 @@ release-check: ## Run production deployment checks with throwaway settings.
 	DJANGO_SETTINGS_MODULE=config.settings.production \
 	SECRET_KEY="release-check-only-not-a-real-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz" \
 	ALLOWED_HOSTS=example.com \
+	KEYSTONE_AUTH_URL="https://keystone.example.com/v3" \
 	$(PYTHON) manage.py check --deploy --fail-level WARNING

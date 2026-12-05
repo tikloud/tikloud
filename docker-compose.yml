@@ -21,9 +21,18 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.local
       SECRET_KEY: ${SECRET_KEY:-django-insecure-docker-dev-only}
-      DEBUG: "true"
+      # The image installs production requirements only, so keep the local-only
+      # debug_toolbar/django_extensions apps out of the compose server.
+      DEBUG: "false"
       ALLOWED_HOSTS: localhost,127.0.0.1
       DATABASE_URL: postgres://${POSTGRES_USER:-tikloud}:${POSTGRES_PASSWORD:-tikloud}@db:5432/${POSTGRES_DB:-tikloud}
+      # The compose dev server reaches a Keystone running on the host (for
+      # example `make fake-keystone`) through host.docker.internal.
+      KEYSTONE_AUTH_URL: http://host.docker.internal:5000/v3
+      KEYSTONE_STAFF_ROLES: admin
+      KEYSTONE_SUPERUSER_ROLES: admin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8000:8000"
     volumes:

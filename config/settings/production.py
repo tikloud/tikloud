@@ -14,6 +14,15 @@ DEBUG = False
 if SECRET_KEY.startswith("django-insecure"):  # noqa: F405
     raise ImproperlyConfigured("SECRET_KEY must be set to a strong, unique value in production.")
 
+# Keystone is the only identity provider. Fail fast rather than starting an
+# application nobody can sign in to, and never downgrade transport security.
+if not KEYSTONE_AUTH_URL:  # noqa: F405
+    raise ImproperlyConfigured("KEYSTONE_AUTH_URL must be set in production.")
+if not KEYSTONE_AUTH_URL.startswith("https://"):  # noqa: F405
+    raise ImproperlyConfigured("KEYSTONE_AUTH_URL must use https:// in production.")
+if not KEYSTONE_VERIFY_TLS:  # noqa: F405
+    raise ImproperlyConfigured("KEYSTONE_VERIFY_TLS must be true in production.")
+
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")  # noqa: F405
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])  # noqa: F405
 

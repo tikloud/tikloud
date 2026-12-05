@@ -43,7 +43,7 @@ addopts = "-ra --strict-markers --cov --cov-report=term-missing"
 [tool.coverage.run]
 source = ["accounts", "ops", "pages"]
 branch = true
-omit = ["*/migrations/*", "*/tests.py", "manage.py", "config/*"]
+omit = ["*/migrations/*", "*/tests.py", "*/tests/*", "manage.py", "config/*"]
 
 [tool.coverage.report]
 fail_under = 80

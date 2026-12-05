@@ -13,3 +13,4 @@ mypy==2.4.1
 django-stubs==6.1.2
 django-stubs-ext==6.1.2
 pre-commit==4.7.0
+responses==0.26.3

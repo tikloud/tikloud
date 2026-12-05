@@ -116,8 +116,14 @@ catalog endpoint without making a request.
 
 ```bash
 make fake-keystone          # terminal 1
+make seed-demo              # optional: deterministic demo rows and role groups
 make run                    # terminal 2
 ```
+
+`make seed-demo` uses the same deterministic UUIDs as the fake server, so the
+first login through fake Keystone refreshes the seeded rows instead of creating
+duplicate users. It is a development convenience and refuses to run with
+production settings.
 
 This fake cannot be enabled in production: the production settings require an
 `https://` Keystone URL with TLS verification, and the fake has no TLS. Use a

@@ -38,6 +38,7 @@ repos:
           - django-stubs-ext==6.1.2
           - django-debug-toolbar==8.0.0
           - django-extensions==4.1
+          - factory_boy==3.3.3
           - keystoneauth1==5.20.0
           - psycopg[binary]==3.3.9
           - responses==0.26.3

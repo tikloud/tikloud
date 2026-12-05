@@ -7,6 +7,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from accounts import keystone
+from accounts.tests.factories import UserFactory
 from accounts.tests.support import ALICE_ID, TOKEN, add_password_auth, auth_url
 
 User = get_user_model()
@@ -76,6 +77,21 @@ class LoginViewTests(TestCase):
         self.assertContains(response, "Please enter a correct username and password")
         self.assertNotContains(response, "does not exist")
         self.assertFalse(User.objects.exists())
+
+    @responses.activate
+    def test_deactivated_local_user_cannot_log_in(self) -> None:
+        user = UserFactory.create(id=uuid.UUID(ALICE_ID), username="alice", is_active=False)
+        add_password_auth(roles=("member",))
+
+        response = self.client.post(
+            reverse("accounts:login"), {"username": "alice", "password": "pw"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This account is inactive.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        user.refresh_from_db()
+        self.assertFalse(user.is_active)
 
     @responses.activate
     def test_unknown_user_and_wrong_password_are_indistinguishable(self) -> None:

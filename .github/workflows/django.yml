@@ -138,12 +138,19 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements/dev.txt
 
+      - name: Prepare reports directory
+        run: mkdir -p reports
+
       - name: Run tests
         run: >-
-          pytest
+          pytest -n auto
           --junitxml=reports/junit.xml
           --cov-report=xml:reports/coverage.xml
+          --cov-report=json:reports/coverage.json
           --cov-report=html:reports/htmlcov
+
+      - name: Enforce per-app coverage floors
+        run: python scripts/check_coverage.py
 
       - name: Upload test reports
         if: ${{ !cancelled() }}

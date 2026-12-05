@@ -1,9 +1,13 @@
+import uuid
+
 import responses
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from accounts.tests.support import add_password_auth, auth_url
+from accounts.tests.factories import UserFactory
+from accounts.tests.support import ALICE_ID, add_password_auth, auth_url
 
 User = get_user_model()
 
@@ -75,6 +79,32 @@ class AdminLoginTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "identity service cannot be reached")
+
+
+@override_settings(KEYSTONE_STAFF_ROLES=["admin"], KEYSTONE_SUPERUSER_ROLES=["admin"])
+class AdminRoleRefreshTests(TestCase):
+    @responses.activate
+    def test_admin_access_follows_keystone_roles_across_relogin(self) -> None:
+        UserFactory.create(id=uuid.UUID(ALICE_ID), username="alice")
+        add_password_auth(username="alice", roles=("admin",))
+
+        response = self.client.post(
+            reverse("accounts:login"), {"username": "alice", "password": "pw"}
+        )
+
+        self.assertRedirects(response, settings.LOGIN_REDIRECT_URL)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+
+        self.client.logout()
+        add_password_auth(username="alice", roles=("member",))
+        response = self.client.post(
+            reverse("accounts:login"), {"username": "alice", "password": "pw"}
+        )
+
+        self.assertRedirects(response, settings.LOGIN_REDIRECT_URL)
+        denied = self.client.get(reverse("admin:index"))
+        self.assertEqual(denied.status_code, 302)
+        self.assertTrue(denied["Location"].startswith(reverse("admin:login")))
 
 
 class UserAdminTests(TestCase):

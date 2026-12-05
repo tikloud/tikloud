@@ -65,6 +65,7 @@ pytest                           # pytest + coverage (requires the db service)
 ruff check .                     # lint
 ruff format .                    # format
 mypy .                           # strict type checking
+pip-audit                        # audit installed dependencies
 pre-commit run --all-files       # run every hook
 python manage.py check --deploy --settings=config.settings.production
 ```
@@ -78,6 +79,24 @@ Static types are enforced with mypy `strict = true` and `django-stubs` (configur
 pre-commit install
 ```
 
+## Dependency management
+
+Dependencies are declared in `requirements/*.in` and compiled with pip-tools
+7.7.0 into hashed lock files. Change a pin in the relevant `.in` file, then
+regenerate the lock file:
+
+```bash
+pip-compile --generate-hashes --no-strip-extras \
+  --output-file=requirements/base.txt requirements/base.in
+pip-compile --generate-hashes --no-strip-extras --allow-unsafe \
+  --output-file=requirements/dev.txt requirements/dev.in
+pip-compile --generate-hashes --no-strip-extras \
+  --output-file=requirements/production.txt requirements/production.in
+```
+
+Commit the `.in` and `.txt` files together. CI installs the hashed locks and
+runs `pip-audit` on every pull request and weekly.
+
 ## Project layout
 
 ```
@@ -86,7 +105,7 @@ accounts/          custom user model (AUTH_USER_MODEL)
 pages/             template-rendered pages
 templates/         project-level templates
 static/            project-level static files
-requirements/      base, dev, production pins
+requirements/      pip-tools sources and hashed locks
 ```
 
 ## Docker

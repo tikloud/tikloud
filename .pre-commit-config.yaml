@@ -1,0 +1,23 @@
+default_language_version:
+  python: python3.15
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - Django==6.1.4
+          - django-environ==0.14.0
+          - django-stubs==6.1.2
+          - django-stubs-ext==6.1.2
+          - psycopg[binary]==3.3.9
+        args: [--config-file=pyproject.toml, .]
+        pass_filenames: false

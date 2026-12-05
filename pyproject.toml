@@ -16,6 +16,23 @@ select = ["E", "F", "I", "UP", "B", "DJ"]
 quote-style = "double"
 indent-style = "space"
 
+# mypy (strict)
+[tool.mypy]
+python_version = "3.15"
+plugins = ["mypy_django_plugin.main"]
+strict = true
+warn_unreachable = true
+show_error_codes = true
+pretty = true
+exclude = ["\\.venv/", "\\.agents/", "/migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[[tool.mypy.overrides]]
+module = ["environ.*"]
+ignore_missing_imports = true
+
 # pytest
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"

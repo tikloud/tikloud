@@ -5,6 +5,7 @@ everything from here and override the relevant values.
 """
 
 from pathlib import Path
+from typing import Any
 
 import environ
 
@@ -122,7 +123,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
+MAILERS: dict[str, dict[str, Any]] = {
     "default": {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },

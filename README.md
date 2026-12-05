@@ -64,10 +64,19 @@ python manage.py test            # Django test runner
 pytest                           # pytest + coverage (requires the db service)
 ruff check .                     # lint
 ruff format .                    # format
+mypy .                           # strict type checking
+pre-commit run --all-files       # run every hook
 python manage.py check --deploy --settings=config.settings.production
 ```
 
 Tests use the `.env` database settings; make sure `docker compose up -d db` is running first.
+
+Static types are enforced with mypy `strict = true` and `django-stubs` (configured in
+`pyproject.toml`). Install the git hooks once with:
+
+```bash
+pre-commit install
+```
 
 ## Project layout
 

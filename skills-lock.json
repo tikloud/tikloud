@@ -7,6 +7,13 @@
       "source": "vintasoftware/django-ai-plugins",
       "sourceType": "github"
     },
+    "daisyui": {
+      "commit": "42c76795161d81b723988e5b7848c07697abbce0",
+      "computedHash": "1585d0a690f9507ed11b0e744b56b6fdbccd8e11ae192e0b1f71814cc312c687",
+      "skillPath": "skills/daisyui/SKILL.md",
+      "source": "saadeghi/daisyui",
+      "sourceType": "github"
+    },
     "django-celery-expert": {
       "commit": "b8af2688d994747666e6a793d441365807d6772f",
       "computedHash": "c2dc215d2b9ae5e874c5cbb093b74c388890cfa3acf5f2206277e2d396208c14",

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied | tikloud{% endblock %}
+
+{% block content %}
+  <h1>Access denied</h1>
+  <p>You do not have permission to view this page.</p>
+  <p><a href="{% url 'pages:home' %}">Return to the home page</a></p>
+{% endblock %}

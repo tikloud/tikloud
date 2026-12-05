@@ -18,6 +18,8 @@ env = environ.Env(
     CSRF_TRUSTED_ORIGINS=(list, []),
     DATABASE_URL=(str, "postgres://tikloud:tikloud@localhost:5432/tikloud"),
     TIME_ZONE=(str, "UTC"),
+    DEFAULT_FROM_EMAIL=(str, "tikloud <noreply@localhost>"),
+    SERVER_EMAIL=(str, "root@localhost"),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
@@ -36,10 +38,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts",
+    "ops",
     "pages",
 ]
 
 MIDDLEWARE = [
+    "config.middleware.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -124,21 +128,41 @@ MAILERS: dict[str, dict[str, Any]] = {
     },
 }
 
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
+SERVER_EMAIL = env("SERVER_EMAIL")
+
+# Alert recipients, as a JSON list of [name, address] pairs. Example:
+# ADMINS=[["Ops", "ops@example.com"]]
+ADMINS = env.json("ADMINS", default=[])
+MANAGERS = env.json("MANAGERS", default=[])
+
 # Logging
+
+LOG_FORMAT = env("LOG_FORMAT", default="plain").lower()
+_console_formatter = "json" if LOG_FORMAT == "json" else "simple"
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "request_id": {
+            "()": "config.log_filters.RequestIDFilter",
+        },
+    },
     "formatters": {
         "simple": {
-            "format": "{levelname} {asctime} {name} {message}",
+            "format": "{levelname} {asctime} {name} [request_id={request_id}] {message}",
             "style": "{",
+        },
+        "json": {
+            "()": "config.log_filters.JsonFormatter",
         },
     },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
-            "formatter": "simple",
+            "formatter": _console_formatter,
+            "filters": ["request_id"],
         },
     },
     "root": {
@@ -147,6 +171,21 @@ LOGGING = {
     },
     "loggers": {
         "django.request": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "django.security": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "keystoneauth1": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "urllib3": {
             "handlers": ["console"],
             "level": "WARNING",
             "propagate": False,

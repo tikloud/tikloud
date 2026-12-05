@@ -53,7 +53,46 @@ Environment variables are read from `.env` (see `.env.example`):
 | `CONN_MAX_AGE` | Database connection reuse in seconds (default 0 local, 60 production). |
 | `TIME_ZONE` | Defaults to `UTC`. |
 | `LOG_LEVEL` | Defaults to `INFO`. |
+| `LOG_FORMAT` | `plain` (default) or `json` for structured logs. |
+| `DEFAULT_FROM_EMAIL` | From address for application email. |
+| `SERVER_EMAIL` | From address for error mail. |
+| `ADMINS`, `MANAGERS` | JSON list of `[name, email]` pairs for alerts. |
+| `SENTRY_DSN` | Optional; enables Sentry error reporting in production. |
+| `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`, `SENTRY_TRACES_SAMPLE_RATE` | Sentry tags and tracing (default `production`, unset, `0`). |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | SMTP settings used in production. |
+| `GUNICORN_*` | Bind, workers, timeouts, request recycling, and logs; see `gunicorn.conf.py`. |
+
+## Health endpoints
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /healthz` | Liveness; always `200` without touching the database. |
+| `GET /readyz` | Readiness; runs `SELECT 1` and returns `503` JSON if the database is unreachable. |
+
+Both are public and unauthenticated. The Docker image uses `/healthz` for its
+`HEALTHCHECK`.
+
+## Logging
+
+The default formatter is human-readable. Set `LOG_FORMAT=json` for one JSON
+object per line, suitable for log aggregation. Every request gets an
+`X-Request-ID` (reused from the caller when provided, generated otherwise),
+which is returned in the response header and included in log records by the
+request-ID filter. `django.security` is logged at WARNING; `keystoneauth1` and
+`urllib3` are quietened to WARNING.
+
+## Email and error reporting
+
+`DEFAULT_FROM_EMAIL` and `SERVER_EMAIL` are read from the environment.
+`ADMINS`/`MANAGERS` use JSON, e.g. `ADMINS=[["Ops", "ops@example.com"]]`.
+Sentry is opt-in: production initialises the SDK only when `SENTRY_DSN` is set,
+with personally identifiable data collection disabled (`data_collection` in
+sentry-sdk 3.x) and tracing defaulting to 0. Local development never requires
+it.
+
+Error pages for `403`, `404`, and `500` live in `templates/` and are wired
+through custom handlers in `config/urls.py`.
+
 
 ## Development commands
 
@@ -100,13 +139,27 @@ runs `pip-audit` on every pull request and weekly.
 ## Project layout
 
 ```
-config/            settings, URLs, WSGI/ASGI entrypoints
+config/            settings, URLs, WSGI/ASGI entrypoints, middleware, logging
 accounts/          custom user model (AUTH_USER_MODEL)
+ops/               /healthz and /readyz probes
 pages/             template-rendered pages
-templates/         project-level templates
+templates/         project-level templates, including 403/404/500 pages
 static/            project-level static files
 requirements/      pip-tools sources and hashed locks
+docs/              deployment, runbook, and migration-safety documentation
+scripts/           operational scripts (database backup)
+gunicorn.conf.py   env-driven Gunicorn configuration
 ```
+
+## Operations documentation
+
+- [docs/deploy.md](docs/deploy.md) — environment variables, image build, release
+  steps, probes, rollback, and the local-media-volume decision.
+- [docs/runbook.md](docs/runbook.md) — database backup and restore, health
+  checks, request IDs, Sentry, and container health.
+- [docs/migrations.md](docs/migrations.md) — `lock_timeout`,
+  `AddIndexConcurrently`, schema/data separation, and short `RunPython`
+  transactions.
 
 ## Docker
 
@@ -122,9 +175,20 @@ Build and run the production image:
 docker build -t tikloud .
 docker run --rm -p 8000:8000 --env-file .env \
   -e DJANGO_SETTINGS_MODULE=config.settings.production \
-  -e ALLOWED_HOSTS=localhost \
+  -e ALLOWED_HOSTS=localhost,127.0.0.1 \
   tikloud
 ```
 
-Run `python manage.py collectstatic --noinput` during release; WhiteNoise then
-serves the hashed assets directly from the app container.
+The image is based on a digest-pinned `python:3.15-slim`, installs the hashed
+production lock with a BuildKit pip cache mount, and bakes
+`collectstatic --noinput` into the build so a fresh container serves hashed
+static assets immediately. It runs Gunicorn with `gunicorn.conf.py`.
+
+Apply migrations as a release step before rolling out a new image:
+
+```bash
+docker run --rm --env-file .env tikloud python manage.py migrate --noinput
+```
+
+Rebuild the image when static assets change; static collection is not a
+per-release step. See [docs/deploy.md](docs/deploy.md) for the full procedure.

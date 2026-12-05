@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Something went wrong | tikloud{% endblock %}
+
+{% block content %}
+  <h1>Something went wrong</h1>
+  <p>An unexpected error occurred. Please try again in a few moments.</p>
+  <p><a href="{% url 'pages:home' %}">Return to the home page</a></p>
+{% endblock %}

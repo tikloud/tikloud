@@ -9,6 +9,7 @@ from django.test import RequestFactory, TestCase, override_settings
 
 from accounts import keystone
 from accounts.backends import KeystoneBackend
+from accounts.tests.factories import UserFactory
 from accounts.tests.support import (
     ALICE_ID,
     TOKEN,
@@ -119,6 +120,30 @@ class KeystoneBackendTests(TestCase):
 
         assert user is not None
         self.assertFalse(user.is_active)
+
+    @responses.activate
+    @override_settings(
+        KEYSTONE_STAFF_ROLES=["admin"],
+        KEYSTONE_SUPERUSER_ROLES=["admin"],
+    )
+    def test_relogin_after_role_change_updates_groups_and_flags(self) -> None:
+        UserFactory.create(id=uuid.UUID(ALICE_ID), username="alice")
+        add_password_auth(roles=("member",))
+
+        first = self.backend.authenticate(self._request(), username="alice", password="pw")
+
+        assert first is not None
+        self.assertEqual(set(first.groups.values_list("name", flat=True)), {"member"})
+        self.assertFalse(first.is_staff)
+
+        add_password_auth(roles=("admin",))
+        second = self.backend.authenticate(self._request(), username="alice", password="pw")
+
+        assert second is not None
+        self.assertEqual(set(second.groups.values_list("name", flat=True)), {"admin"})
+        self.assertFalse(second.groups.filter(name="member").exists())
+        self.assertTrue(second.is_staff)
+        self.assertTrue(second.is_superuser)
 
     @responses.activate
     def test_success_stores_keystone_session(self) -> None:

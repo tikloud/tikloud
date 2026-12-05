@@ -21,6 +21,7 @@ make install          # pip install -r requirements/dev.txt
 cp .env.example .env  # then set SECRET_KEY
 make db-up            # docker compose up -d db
 make migrate
+make seed-demo        # optional: deterministic demo users and role groups
 make fake-keystone    # terminal 1: development-only Keystone on :5000
 make run              # terminal 2
 ```
@@ -50,8 +51,10 @@ make install PIP=pip
 | `make makemigrations` | `python manage.py makemigrations` |
 | `make run` | `python manage.py runserver` |
 | `make fake-keystone` | development-only fake Keystone v3 server on `127.0.0.1:5000` |
-| `make test` | `pytest` (serial, matches CI) |
+| `make seed-demo` | deterministic demo users and role groups (development only) |
+| `make test` | `pytest` (serial, authoritative local result) |
 | `make test-fast` | `pytest -n auto` (parallel, see caveat below) |
+| `make coverage` | `pytest` + JSON coverage report + per-app floor checks |
 | `make lint` | `ruff check .` |
 | `make format` | `ruff format .` |
 | `make types` | `mypy .` (strict) |
@@ -112,16 +115,21 @@ or the production Docker image. The pre-commit mypy hook installs them as
 
 ## Parallel tests
 
-`make test-fast` runs `pytest -n auto` with pytest-xdist. It is intended for a
-fast local loop, not for the required CI job.
+CI runs `pytest -n auto` with pytest-xdist and uploads JUnit, XML, JSON, and HTML
+reports. `make test-fast` runs the same parallel command for a fast local loop.
+`make test` (serial) remains the authoritative local result when debugging
+ordering-sensitive behaviour. `make coverage` runs pytest, writes
+`reports/coverage.json`, and enforces the per-package floors.
 
 > **Caveat:** pytest-xdist starts one worker per CPU and each worker creates its
 > own PostgreSQL test database (`test_<name>_gw0`, `test_<name>_gw1`, ...). The
 > databases are dropped at the end of the run, but parallel runs need more
 > connections and disk than serial ones. Tests that share external state, rely
 > on execution order, or use transactions across processes must stay serial.
-> Use `pytest -n 2` to bound the worker count, and `make test` for the
-> authoritative result.
+> Use `pytest -n 2` to bound the worker count.
+
+See [testing.md](testing.md) for factories, demo seed data, and the per-app
+coverage floors.
 
 ## Common issues
 

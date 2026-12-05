@@ -127,6 +127,18 @@ class KeystoneSessionMiddlewareTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
 
     @responses.activate
+    def test_revoked_token_with_404_logs_out(self) -> None:
+        self._login()
+        self._set_session(validated_at=timezone.now() - timedelta(minutes=10))
+        responses.add(responses.GET, auth_url(), status=404)
+
+        response = self.client.get(reverse("accounts:profile"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].startswith(settings.LOGIN_URL))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    @responses.activate
     def test_unavailable_keystone_keeps_session_and_warns(self) -> None:
         self._login()
         self._set_session(validated_at=timezone.now() - timedelta(minutes=10))

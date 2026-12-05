@@ -46,7 +46,7 @@ branch = true
 omit = ["*/migrations/*", "*/tests.py", "*/tests/*", "manage.py", "config/*"]
 
 [tool.coverage.report]
-fail_under = 80
+fail_under = 92
 show_missing = true
 exclude_lines = [
     "pragma: no cover",

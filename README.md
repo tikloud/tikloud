@@ -18,6 +18,7 @@ cp .env.example .env  # then set SECRET_KEY in .env
 
 make db-up            # docker compose up -d db
 make migrate
+make seed-demo        # deterministic demo users and role groups (optional)
 make fake-keystone    # terminal 1: development-only Keystone on :5000
 make run              # terminal 2
 ```
@@ -134,9 +135,11 @@ through custom handlers in `config/urls.py`.
 ```bash
 make migrate          # apply database migrations
 make makemigrations   # create migrations from model changes
+make seed-demo        # deterministic demo users and role groups (development only)
 make fake-keystone    # development-only Keystone v3 server on :5000
-make test             # pytest + coverage, serial (matches CI)
+make test             # pytest + coverage, serial (authoritative local result)
 make test-fast        # pytest -n auto (pytest-xdist)
+make coverage         # pytest + JSON report + per-app coverage floors
 make lint             # ruff check .
 make format           # ruff format .
 make types            # mypy . (strict)
@@ -163,10 +166,20 @@ python manage.py check --deploy --settings=config.settings.production
 
 Tests use the `.env` database settings; run `make db-up` first.
 
-`make test-fast` is for the local loop. pytest-xdist workers each create their
-own test database, so the parallel run needs more connections and is not a
-substitute for the serial `make test` result. Tests that share external state or
-depend on ordering should stay serial.
+CI runs `pytest -n auto` (pytest-xdist) with JUnit, XML, JSON, and HTML reports,
+then enforces per-app coverage floors with `scripts/check_coverage.py`. The
+serial `make test` target remains the authoritative local loop for debugging
+ordering-sensitive behaviour. `make coverage` writes
+`reports/coverage.json` and checks the `accounts` (90%), `ops` (95%), and
+`pages` (95%) line floors. `factory_boy` factories live in
+`accounts/tests/factories.py`, and `make seed-demo` creates deterministic demo
+users and role groups for the fake Keystone server. See
+[docs/testing.md](docs/testing.md) for details.
+
+pytest-xdist workers each create their own test database, so the parallel run
+needs more connections and disk than the serial one. Use `pytest -n 2` to bound
+the worker count. Tests that share external state or depend on ordering should
+stay serial.
 
 Local settings add django-debug-toolbar and django-extensions only when
 `DEBUG` is true. Neither is installed in production or in the production image.
@@ -223,6 +236,8 @@ gunicorn.conf.py   env-driven Gunicorn configuration
 
 - [docs/setup.md](docs/setup.md) — prerequisites, Make targets, environment
   setup, debug toolbar, parallel tests, and common issues.
+- [docs/testing.md](docs/testing.md) — factories, demo seed data, serial vs
+  parallel runs, and per-package coverage floors.
 - [docs/deploy.md](docs/deploy.md) — environment variables, image build, release
   steps, probes, rollback, and the local-media-volume decision.
 - [docs/auth.md](docs/auth.md) — Keystone login, role mapping, token lifecycle,

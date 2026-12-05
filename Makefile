@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: install db-up db-down migrate makemigrations run fake-keystone test test-fast lint format types pre-commit audit check release-check
+.PHONY: install db-up db-down migrate makemigrations run fake-keystone seed-demo test test-fast coverage lint format types pre-commit audit check release-check
 
 install: ## Install the development lock file into the virtualenv.
 	$(PIP) install -r requirements/dev.txt
@@ -24,11 +24,19 @@ run: ## Run the local development server.
 fake-keystone: ## Run the development-only fake Keystone v3 server (127.0.0.1:5000).
 	$(PYTHON) scripts/fake_keystone.py
 
-test: ## Run the test suite serially (matches CI).
+seed-demo: ## Create deterministic demo users and role groups (development only).
+	$(PYTHON) manage.py seed_demo
+
+test: ## Run the test suite serially (authoritative local result).
 	$(PYTHON) -m pytest
 
 test-fast: ## Run the test suite in parallel with pytest-xdist.
 	$(PYTHON) -m pytest -n auto
+
+coverage: ## Run the test suite and enforce per-app coverage floors.
+	@mkdir -p reports
+	$(PYTHON) -m pytest --cov-report=json:reports/coverage.json
+	$(PYTHON) scripts/check_coverage.py
 
 lint: ## Check code with Ruff.
 	$(PYTHON) -m ruff check .

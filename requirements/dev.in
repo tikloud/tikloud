@@ -1,5 +1,6 @@
 -r base.in
 
+factory_boy==3.3.3
 pip-audit==2.10.1
 pip-tools==7.7.0
 pytest==9.2.0

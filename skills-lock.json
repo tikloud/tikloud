@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "cdrf-expert": {
+      "commit": "b8af2688d994747666e6a793d441365807d6772f",
+      "computedHash": "1d5bfe1421b002e813b1e155a66336294b70d43466ed3fb603478d11e52aa96c",
+      "skillPath": "skills/cdrf-expert/SKILL.md",
+      "source": "vintasoftware/django-ai-plugins",
+      "sourceType": "github"
+    },
+    "django-celery-expert": {
+      "commit": "b8af2688d994747666e6a793d441365807d6772f",
+      "computedHash": "c2dc215d2b9ae5e874c5cbb093b74c388890cfa3acf5f2206277e2d396208c14",
+      "skillPath": "skills/django-celery-expert/SKILL.md",
+      "source": "vintasoftware/django-ai-plugins",
+      "sourceType": "github"
+    },
+    "django-expert": {
+      "commit": "b8af2688d994747666e6a793d441365807d6772f",
+      "computedHash": "b027ed85754934c15a43c7e86b932ea202b4ddba0996be7f4bbb4990e51aa931",
+      "skillPath": "skills/django-expert/SKILL.md",
+      "source": "vintasoftware/django-ai-plugins",
+      "sourceType": "github"
+    },
+    "django-reviewer": {
+      "commit": "b8af2688d994747666e6a793d441365807d6772f",
+      "computedHash": "f367679705dbf0937948f1a7a3330027b51af2672614d0b66676afac4086fa58",
+      "skillPath": "skills/django-reviewer/SKILL.md",
+      "source": "vintasoftware/django-ai-plugins",
+      "sourceType": "github"
+    },
+    "django-safe-migration": {
+      "commit": "b8af2688d994747666e6a793d441365807d6772f",
+      "computedHash": "7fb86e8d4668dcc6b16e8fd02196f1eb2ff4c07d4416cfdb897924d55e846c12",
+      "skillPath": "skills/django-safe-migration/SKILL.md",
+      "source": "vintasoftware/django-ai-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

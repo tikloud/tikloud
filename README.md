@@ -4,31 +4,34 @@ Django 6.1 web application (server-rendered templates) backed by PostgreSQL.
 
 ## Requirements
 
-- Python 3.15
+- Python 3.15.2 (see `.python-version`)
 - Docker (for the local PostgreSQL database)
+- GNU make
 
 ## Local setup
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements/dev.txt
 
-cp .env.example .env
-# Set SECRET_KEY in .env to a long random string.
+make install          # pip install -r requirements/dev.txt
+cp .env.example .env  # then set SECRET_KEY in .env
 
-docker compose up -d db
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
+make db-up            # docker compose up -d db
+make migrate
+.venv/bin/python manage.py createsuperuser
+make run
 ```
 
 Open http://localhost:8000/ for the home page and http://localhost:8000/admin/ for the admin.
 
+`make` uses `.venv/bin/python` and `.venv/bin/pip` directly, so activating the
+virtualenv is optional. See [docs/setup.md](docs/setup.md) for every Make target,
+the developer tooling, parallel tests, and troubleshooting.
+
 ### Generate a secret key
 
 ```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+.venv/bin/python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
 ## Configuration
@@ -96,6 +99,24 @@ through custom handlers in `config/urls.py`.
 
 ## Development commands
 
+`make` wraps the common commands with the project virtualenv:
+
+```bash
+make migrate          # apply database migrations
+make makemigrations   # create migrations from model changes
+make test             # pytest + coverage, serial (matches CI)
+make test-fast        # pytest -n auto (pytest-xdist)
+make lint             # ruff check .
+make format           # ruff format .
+make types            # mypy . (strict)
+make audit            # pip-audit
+make pre-commit       # pre-commit run --all-files
+make check            # Django system checks with local settings
+make release-check    # production check --deploy
+```
+
+The underlying commands are still available:
+
 ```bash
 python manage.py makemigrations
 python manage.py migrate
@@ -109,10 +130,18 @@ pre-commit run --all-files       # run every hook
 python manage.py check --deploy --settings=config.settings.production
 ```
 
-Tests use the `.env` database settings; make sure `docker compose up -d db` is running first.
+Tests use the `.env` database settings; run `make db-up` first.
+
+`make test-fast` is for the local loop. pytest-xdist workers each create their
+own test database, so the parallel run needs more connections and is not a
+substitute for the serial `make test` result. Tests that share external state or
+depend on ordering should stay serial.
+
+Local settings add django-debug-toolbar and django-extensions only when
+`DEBUG` is true. Neither is installed in production or in the production image.
 
 Static types are enforced with mypy `strict = true` and `django-stubs` (configured in
-`pyproject.toml`). Install the git hooks once with:
+`pyproject.toml`). Install the Git hooks once with:
 
 ```bash
 pre-commit install
@@ -146,13 +175,19 @@ pages/             template-rendered pages
 templates/         project-level templates, including 403/404/500 pages
 static/            project-level static files
 requirements/      pip-tools sources and hashed locks
-docs/              deployment, runbook, and migration-safety documentation
+docs/              setup, deployment, runbook, migration safety, and ADRs
 scripts/           operational scripts (database backup)
+Makefile           common development commands
+.editorconfig      shared editor defaults
+.python-version    pinned Python version (3.15.2)
+.vscode/           shared editor settings and recommended extensions
 gunicorn.conf.py   env-driven Gunicorn configuration
 ```
 
-## Operations documentation
+## Documentation
 
+- [docs/setup.md](docs/setup.md) — prerequisites, Make targets, environment
+  setup, debug toolbar, parallel tests, and common issues.
 - [docs/deploy.md](docs/deploy.md) — environment variables, image build, release
   steps, probes, rollback, and the local-media-volume decision.
 - [docs/runbook.md](docs/runbook.md) — database backup and restore, health
@@ -160,6 +195,8 @@ gunicorn.conf.py   env-driven Gunicorn configuration
 - [docs/migrations.md](docs/migrations.md) — `lock_timeout`,
   `AddIndexConcurrently`, schema/data separation, and short `RunPython`
   transactions.
+- [docs/adr/](docs/adr/README.md) — architecture decision records, including the
+  [Keystone authentication decision](docs/adr/0001-keystone-authentication.md).
 
 ## Docker
 

@@ -1,14 +1,20 @@
 # AGENTS.md
 
 Django 6.1 server-rendered app on Python 3.15.2, PostgreSQL, and OpenStack
-Keystone v3 auth. There is no DRF/API layer, Celery, or frontend build pipeline.
+Keystone v3 auth. There is no DRF/API layer or Celery. The landing page uses a
+Tailwind CSS 4 + daisyUI 5 build compiled into `static/css/landing.css`.
 
 ## Setup and commands
 
 - Bootstrap: `make install`, `cp .env.example .env`, `make db-up`, `make migrate`.
+  `make install` needs Node 22+ and also runs `npm ci` plus the stylesheet build.
 - Manual login requires `make fake-keystone` (terminal 1) and `make run`
   (terminal 2). Any username works with password `password`.
-- Make targets use `.venv/bin/python`; activating the virtualenv is optional.
+- Make targets use `.venv/bin/python` and `npm`; activating the virtualenv is
+  optional.
+- After changing landing templates or classes run `make assets` (or
+  `make watch-assets` while iterating). `static/css/landing.css` is generated
+  and gitignored.
 - `make test` is the serial, authoritative local run. `make test-fast` is
   `pytest -n auto`; use `-n 2` if PostgreSQL connections or disk are tight.
 - Focused test:
@@ -51,6 +57,21 @@ Keystone v3 auth. There is no DRF/API layer, Celery, or frontend build pipeline.
 - Test layout: `accounts/tests/`, `ops/tests.py`, `pages/tests.py`, and
   `config/tests.py`.
 
+## Internationalization
+
+- English is the source language and French is the first translated locale in
+  `LANGUAGES`.
+  User-facing pages use `i18n_patterns` with `prefix_default_language=False`;
+  `/admin/`, `/health`, `/readyz`, and `/i18n/setlang/` stay unprefixed.
+- Wrap every user-facing string: `gettext`/`gettext_lazy` in Python and
+  `{% translate %}`/`{% blocktranslate trimmed %}` in templates. Do not
+  translate brand names, commands, code, URLs, or email addresses.
+- `.po` files under `locale/` are committed; `.mo` files are generated. Run
+  `make messages` after changing copy and `make compilemessages` after editing a
+  catalog. CI and the Docker build compile catalogs with GNU gettext.
+- Keep authentication redirect settings as lazy URL reversals so they follow
+  the active language.
+
 ## Migrations and deployment
 
 - Read `docs/migrations.md` before schema changes: use a short `lock_timeout`,
@@ -58,8 +79,10 @@ Keystone v3 auth. There is no DRF/API layer, Celery, or frontend build pipeline.
   migrations, and keep `RunPython` transactions short.
 - Migrations are a release step (`python manage.py migrate --noinput`) before
   rolling out new containers.
-- `collectstatic` is baked into the production image; rebuild the image when
-  static assets change rather than running it per release.
+- `collectstatic` is baked into the production image; the Docker build compiles
+  the landing stylesheet in a Node stage before collecting static files. Rebuild
+  the image when static assets change rather than running `collectstatic` per
+  release.
 - `make seed-demo` is development-only, idempotent, and uses the same UUIDs as
   the fake Keystone server. It refuses production settings.
 - Docker Compose runs local settings with `DEBUG=false` against production
@@ -73,6 +96,14 @@ Keystone v3 auth. There is no DRF/API layer, Celery, or frontend build pipeline.
   `.txt` locks. Never hand-edit the locks. Regenerate with:
   `pip-compile --generate-hashes --no-strip-extras --allow-unsafe --output-file=requirements/<name>.txt requirements/<name>.in`
   and commit the `.in` and `.txt` files together.
+- Frontend dependencies are declared in `package.json` and pinned in
+  `package-lock.json`. Commit both; regenerate with `npm install` (exact
+  versions) rather than editing the lock by hand.
+- The app shell is `templates/base.html` (Tailwind/daisyUI). Every template
+  extends it except the Django admin. The Light/Dark/System choice lives in
+  `localStorage` (`tikloud-theme`) and drives `data-theme` on `<html>`; System
+  removes the attribute so daisyUI follows `prefers-color-scheme`. Django admin
+  keeps its own theme.
 - Ruff: target Python 3.15, line length 100, double quotes. mypy is strict with
   django-stubs. Migrations are excluded from both.
 - The pre-commit mypy hook has its own pinned `additional_dependencies`; keep
@@ -80,7 +111,7 @@ Keystone v3 auth. There is no DRF/API layer, Celery, or frontend build pipeline.
 - Settings: `manage.py` uses local, WSGI/ASGI use production, pytest uses test.
   All templates live under the root `templates/` directory; there are no
   app-level template directories.
-- Health endpoints: `/healthz` is liveness only; `/readyz` checks the database.
+- Health endpoints: `/health` is liveness only; `/readyz` checks the database.
 - Deep dives: `docs/auth.md`, `docs/testing.md`, `docs/migrations.md`,
   `docs/deploy.md`, `docs/runbook.md`, and `docs/adr/`. Add an ADR before
   changing the identity path.

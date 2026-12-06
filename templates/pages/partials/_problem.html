@@ -1,0 +1,89 @@
+{% load i18n %}
+<section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+  <div class="max-w-2xl">
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
+      {% translate "The problem" %}
+    </p>
+    <h2 class="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+      {% translate "Deployment work is fragmented. Ti Kloud is built to collapse it." %}
+    </h2>
+    <p class="mt-4 text-pretty text-base-content/70">
+      {% blocktranslate trimmed %}
+        Shipping a web app means stitching together a server, a CI pipeline, TLS, DNS,
+        environment configuration, preview environments, and a way back when a release goes
+        wrong. Each piece has its own dashboard and its own failure mode.
+      {% endblocktranslate %}
+    </p>
+  </div>
+
+  <div class="mt-12 grid gap-6 lg:grid-cols-2">
+    <article class="card card-border bg-base-100">
+      <div class="card-body">
+        <h3 class="card-title text-base">{% translate "The work today" %}</h3>
+        <ul class="mt-2 space-y-3 text-sm text-base-content/70">
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-error" aria-hidden="true">✕</span>
+            <span>{% translate "Provision and patch the server, then keep it patched." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-error" aria-hidden="true">✕</span>
+            <span>{% translate "Wire a CI pipeline for builds, tests, and releases." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-error" aria-hidden="true">✕</span>
+            <span>{% translate "Manage DNS, certificates, and redirects by hand." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-error" aria-hidden="true">✕</span>
+            <span>{% translate "Copy environment variables between machines and environments." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-error" aria-hidden="true">✕</span>
+            <span>{% translate "Build a separate preview stack for every review." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-error" aria-hidden="true">✕</span>
+            <span>{% translate "Find out a release broke production after traffic moved." %}</span>
+          </li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card card-border border-base-content/20 bg-base-100">
+      <div class="card-body">
+        <h3 class="card-title text-base">{% translate "The workflow we're building" %}</h3>
+        <ul class="mt-2 space-y-3 text-sm text-base-content/70">
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-success" aria-hidden="true">✓</span>
+            <span>{% translate "Connect a repository once and deploy from a push." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-success" aria-hidden="true">✓</span>
+            <span>{% translate "Keep build and release configuration in one place." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-success" aria-hidden="true">✓</span>
+            <span>{% translate "Attach a domain and serve it over HTTPS." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-success" aria-hidden="true">✓</span>
+            <span>{% translate "Set per-environment variables without committing secrets." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-success" aria-hidden="true">✓</span>
+            <span>{% translate "Review every branch on its own preview URL." %}</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-0.5 text-success" aria-hidden="true">✓</span>
+            <span>{% translate "Inspect logs and return to a known-good release." %}</span>
+          </li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <p class="mt-8 text-sm text-base-content/60">
+    {% translate "Early access focuses on the core deploy path. Follow the build on" %}
+    <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud">GitHub</a>.
+  </p>
+</section>

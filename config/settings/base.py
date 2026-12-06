@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 import environ
+from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -35,6 +37,12 @@ DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
+# Public identity of the marketing site. SITE_URL is the canonical origin used
+# for canonical links, Open Graph URLs, the sitemap, and robots.txt. Keep it
+# free of a trailing slash so absolute URLs are built consistently.
+SITE_NAME = "Ti Kloud"
+SITE_URL = env.str("SITE_URL", default="https://tikloud.org").rstrip("/")
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -44,6 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "axes",
     "accounts",
     "ops",
@@ -54,6 +63,7 @@ MIDDLEWARE = [
     "config.middleware.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -73,8 +83,10 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "pages.context_processors.site_metadata",
             ],
         },
     },
@@ -101,9 +113,9 @@ AUTHENTICATION_BACKENDS = [
     "accounts.backends.KeystoneBackend",
 ]
 
-LOGIN_URL = "/accounts/login/"
-LOGIN_REDIRECT_URL = "/"
-LOGOUT_REDIRECT_URL = "/accounts/login/"
+LOGIN_URL = reverse_lazy("accounts:login")
+LOGIN_REDIRECT_URL = reverse_lazy("pages:home")
+LOGOUT_REDIRECT_URL = reverse_lazy("accounts:login")
 
 # Keystone usernames are unique per domain, not globally, so Django's
 # USERNAME_FIELD uniqueness check does not apply. The backend enforces the
@@ -137,14 +149,30 @@ AXES_RESET_ON_SUCCESS = True
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
+#
+# English is the source language and the only active locale. Add a language to
+# LANGUAGES and run ``make messages LANGUAGES="en <code>"`` to create its
+# catalog. Non-default languages are URL-prefixed; the default language stays
+# at the existing unprefixed URLs.
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+
+LANGUAGES = [
+    ("en", _("English")),
+    ("fr", _("Français")),
+]
+
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 TIME_ZONE = env("TIME_ZONE")
 
 USE_I18N = True
 
 USE_TZ = True
+
+LANGUAGE_COOKIE_NAME = "tikloud-language"
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SAMESITE = "Lax"
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/

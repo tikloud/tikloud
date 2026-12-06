@@ -8,13 +8,13 @@ from django.urls import reverse
 class HealthzTests(TestCase):
     def test_healthz_returns_ok_without_database(self) -> None:
         with self.assertNumQueries(0):
-            response = self.client.get(reverse("ops:healthz"))
+            response = self.client.get(reverse("ops:health"))
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
 
     def test_healthz_rejects_non_get(self) -> None:
-        response = self.client.post(reverse("ops:healthz"))
+        response = self.client.post(reverse("ops:health"))
 
         self.assertEqual(response.status_code, 405)
 

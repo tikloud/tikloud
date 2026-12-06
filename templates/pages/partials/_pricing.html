@@ -1,0 +1,75 @@
+{% load i18n %}
+<section id="pricing" class="border-y border-base-300/60 bg-base-200/30 py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
+        {% translate "Pricing" %}
+      </p>
+      <h2 class="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+        {% translate "Self-host for free. Hosted pricing when it's ready." %}
+      </h2>
+      <p class="mt-4 text-pretty text-base-content/70">
+        {% translate "The code is free to self-host today. Managed hosting has no published price yet." %}
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <article class="card card-border bg-base-100">
+        <div class="card-body">
+          <h3 class="card-title">{% translate "Self-hosted" %}</h3>
+          <p class="text-sm text-base-content/60">
+            {% translate "For developers who want to run the current codebase." %}
+          </p>
+          <p class="mt-4">
+            <span class="text-4xl font-semibold tracking-tight">€0</span>
+            <span class="text-sm text-base-content/60">{% translate "license cost" %}</span>
+          </p>
+          <ul class="mt-6 space-y-3 text-sm text-base-content/70">
+            <li class="flex gap-2">
+              <span class="text-success" aria-hidden="true">✓</span>
+              {% translate "MIT-licensed source code" %}
+            </li>
+            <li class="flex gap-2">
+              <span class="text-success" aria-hidden="true">✓</span>
+              {% translate "Docker image and production settings" %}
+            </li>
+            <li class="flex gap-2">
+              <span class="text-success" aria-hidden="true">✓</span>
+              {% translate "Keystone authentication" %}
+            </li>
+            <li class="flex gap-2">
+              <span class="text-success" aria-hidden="true">✓</span>
+              {% translate "Health endpoints and structured logging" %}
+            </li>
+          </ul>
+          <div class="card-actions mt-8">
+            <a class="btn btn-outline btn-block" href="https://github.com/tikloud/tikloud#readme">
+              {% translate "Read the setup guide" %}
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card-border border-base-content/20 bg-base-100">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="card-title">{% translate "Managed hosting" %}</h3>
+            <span class="badge badge-outline badge-sm">{% translate "Not announced" %}</span>
+          </div>
+          <p class="text-sm text-base-content/60">
+            {% translate "For teams that want Ti Kloud to run the deployment workflow." %}
+          </p>
+          <p class="mt-4">
+            <span class="text-4xl font-semibold tracking-tight">{% translate "TBA" %}</span>
+          </p>
+          <p class="mt-6 text-sm text-base-content/70">
+            {% translate "Pricing will be published before general availability. Waitlist members will hear first, and no credit card is required to join." %}
+          </p>
+          <div class="card-actions mt-8">
+            <a class="btn btn-primary btn-block" href="#waitlist">{% translate "Join the waitlist" %}</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

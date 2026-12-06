@@ -41,6 +41,7 @@ repos:
           - factory_boy==3.3.3
           - keystoneauth1==5.20.0
           - psycopg[binary]==3.3.9
+          - pytest==9.2.0
           - responses==0.26.3
           - sentry-sdk==3.0.2
         args: [--config-file=pyproject.toml, .]

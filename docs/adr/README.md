@@ -10,6 +10,7 @@ does and what was rejected.
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-keystone-authentication.md) | Keystone authentication for application and admin access | Accepted |
+| [0002](0002-internationalization-and-language-urls.md) | Internationalization and language URLs | Accepted |
 
 ## When to write one
 

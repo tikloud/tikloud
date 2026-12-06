@@ -1,0 +1,1202 @@
+# Ti Kloud source-language catalog (English).
+# This file is distributed under the same license as the Ti Kloud project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Ti Kloud\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 06:39+0000\n"
+"PO-Revision-Date: 2026-12-05 13:25+0000\n"
+"Last-Translator: Ti Kloud maintainers\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: accounts/admin.py:52
+msgid "Status"
+msgstr ""
+
+#: accounts/admin.py:56
+msgid ""
+"Clear the active flag to block sign-in immediately. Keystone remains the "
+"source of truth for the identity."
+msgstr ""
+
+#: accounts/admin.py:62
+msgid "Roles and permissions"
+msgstr ""
+
+#: accounts/admin.py:66
+msgid ""
+"Derived from Keystone roles configured with KEYSTONE_STAFF_ROLES, "
+"KEYSTONE_SUPERUSER_ROLES, and KEYSTONE_ROLE_MAP."
+msgstr ""
+
+#: accounts/forms.py:17
+msgid ""
+"Sign-in is temporarily unavailable because the identity service cannot be "
+"reached. Please try again shortly."
+msgstr ""
+
+#: accounts/models.py:85
+msgid "Unselect to block sign-in without deleting the Keystone identity."
+msgstr ""
+
+#: accounts/models.py:89
+msgid "Derived from Keystone roles; controls Django admin access."
+msgstr ""
+
+#: accounts/models.py:106
+msgid "user"
+msgstr ""
+
+#: accounts/models.py:107
+msgid "users"
+msgstr ""
+
+#: accounts/views.py:38
+msgid "You have been signed out."
+msgstr ""
+
+#: config/settings/base.py:161
+msgid "English"
+msgstr ""
+
+#: config/settings/base.py:162
+msgid "Français"
+msgstr ""
+
+#: pages/content.py:19
+msgid "What is Ti Kloud?"
+msgstr ""
+
+#: pages/content.py:21
+msgid ""
+"Ti Kloud is an open-source PaaS for deploying web applications from Git. It "
+"is being built in public, and the waitlist is the first way to get involved."
+msgstr ""
+
+#: pages/content.py:26
+msgid "Is Ti Kloud available today?"
+msgstr ""
+
+#: pages/content.py:28
+msgid ""
+"Not as a hosted service. You can read the source, run the current Django "
+"application locally or with Docker, and join the waitlist for hosted early "
+"access."
+msgstr ""
+
+#: pages/content.py:33
+msgid "Is Ti Kloud open source?"
+msgstr ""
+
+#: pages/content.py:34
+msgid "Yes. The source code is published on GitHub under the MIT license."
+msgstr ""
+
+#: pages/content.py:37
+msgid "Can I self-host it?"
+msgstr ""
+
+#: pages/content.py:39
+msgid ""
+"The current codebase includes a Docker image, production settings, and "
+"health checks, so you can run the application yourself. The deployment "
+"features are still in development."
+msgstr ""
+
+#: pages/content.py:45
+msgid "Which frameworks will be supported?"
+msgstr ""
+
+#: pages/content.py:47
+msgid ""
+"Framework support is not finalized yet. Tell us what you deploy by joining "
+"the waitlist, or open an issue on GitHub."
+msgstr ""
+
+#: pages/content.py:52
+msgid "How will deployments work?"
+msgstr ""
+
+#: pages/content.py:54
+msgid ""
+"The intended flow is: connect a repository, configure the build and "
+"environment, deploy, and share the URL. Preview environments for every "
+"branch are on the roadmap."
+msgstr ""
+
+#: pages/content.py:59
+msgid "Can I use a custom domain?"
+msgstr ""
+
+#: pages/content.py:61
+msgid ""
+"Custom domains and automatic TLS are planned for early access. They are not "
+"available in the waitlist today."
+msgstr ""
+
+#: pages/content.py:66
+msgid "Is there a free plan?"
+msgstr ""
+
+#: pages/content.py:68
+msgid ""
+"Self-hosting is free under the MIT license. Pricing for managed hosting has "
+"not been announced."
+msgstr ""
+
+#: pages/content.py:73
+msgid "What happens when a deployment fails?"
+msgstr ""
+
+#: pages/content.py:75
+msgid ""
+"The design keeps the previous release running and surfaces the build logs. "
+"Rollbacks are on the roadmap."
+msgstr ""
+
+#: pages/content.py:80
+msgid "How are environment variables managed?"
+msgstr ""
+
+#: pages/content.py:82
+msgid ""
+"Environment variables are planned per environment and stored outside your "
+"repository."
+msgstr ""
+
+#: pages/forms.py:13
+msgid "Email address"
+msgstr ""
+
+#: pages/forms.py:25
+msgid "I agree to the privacy notice."
+msgstr ""
+
+#: pages/forms.py:28
+msgid "Please accept the privacy notice to join the waitlist."
+msgstr ""
+
+#: pages/models.py:22
+msgid "waitlist entry"
+msgstr ""
+
+#: pages/models.py:23
+msgid "waitlist entries"
+msgstr ""
+
+#: pages/structured_data.py:53
+msgid ""
+"Open-source platform as a service for deploying web applications from Git, "
+"with preview environments and self-hosting."
+msgstr ""
+
+#: pages/views.py:48 templates/pages/privacy.html:4
+#: templates/pages/privacy.html:8 templates/pages/privacy.html:12
+#: templates/pages/privacy.html:24
+msgid "Privacy notice"
+msgstr ""
+
+#: pages/views.py:59 templates/pages/terms.html:4 templates/pages/terms.html:8
+#: templates/pages/terms.html:12 templates/pages/terms.html:24
+msgid "Terms of use"
+msgstr ""
+
+#: pages/views.py:67
+msgid "Thanks — you're on the list. We'll be in touch when early access opens."
+msgstr ""
+
+#: templates/403.html:4 templates/403.html:11
+msgid "Access denied"
+msgstr ""
+
+#: templates/403.html:12
+msgid "You do not have permission to view this page."
+msgstr ""
+
+#: templates/403.html:13 templates/404.html:15 templates/500.html:15
+msgid "Return to the home page"
+msgstr ""
+
+#: templates/404.html:4 templates/404.html:11
+msgid "Page not found"
+msgstr ""
+
+#: templates/404.html:13
+msgid "The page you are looking for does not exist or has moved."
+msgstr ""
+
+#: templates/500.html:4 templates/500.html:11
+msgid "Something went wrong"
+msgstr ""
+
+#: templates/500.html:13
+msgid "An unexpected error occurred. Please try again in a few moments."
+msgstr ""
+
+#: templates/accounts/login.html:4 templates/accounts/login.html:13
+#: templates/accounts/login.html:45 templates/base.html:137
+#: templates/base.html:176
+msgid "Sign in"
+msgstr ""
+
+#: templates/accounts/login.html:15
+msgid "Use the username and password for your OpenStack cloud account."
+msgstr ""
+
+#: templates/accounts/login.html:49
+msgid "Back to home"
+msgstr ""
+
+#: templates/accounts/profile.html:4 templates/accounts/profile.html:15
+msgid "Profile"
+msgstr ""
+
+#: templates/accounts/profile.html:13 templates/base.html:163
+msgid "Account"
+msgstr ""
+
+#: templates/accounts/profile.html:20 templates/base.html:134
+#: templates/base.html:172
+msgid "Sign out"
+msgstr ""
+
+#: templates/accounts/profile.html:26
+msgid "Identity"
+msgstr ""
+
+#: templates/accounts/profile.html:30
+msgid "Username"
+msgstr ""
+
+#: templates/accounts/profile.html:37
+msgid "Domain"
+msgstr ""
+
+#: templates/accounts/profile.html:44
+msgid "Display name"
+msgstr ""
+
+#: templates/accounts/profile.html:51
+msgid "Email"
+msgstr ""
+
+#: templates/accounts/profile.html:62
+msgid "Session"
+msgstr ""
+
+#: templates/accounts/profile.html:66
+msgid "Project"
+msgstr ""
+
+#: templates/accounts/profile.html:73
+msgid "Roles"
+msgstr ""
+
+#: templates/accounts/profile.html:82
+msgid "Token expires"
+msgstr ""
+
+#: templates/base.html:3
+msgid "Deploy web apps from Git"
+msgstr ""
+
+#: templates/base.html:4
+msgid ""
+"Ti Kloud is an open-source PaaS for deploying web applications from Git. "
+"Preview every branch, manage environment variables, and self-host on your "
+"own infrastructure."
+msgstr ""
+
+#: templates/base.html:5 templates/pages/home.html:10
+#: templates/pages/home.html:14
+msgid ""
+"Ti Kloud is an open-source PaaS for Git-based deployments, preview "
+"environments, and self-hosting. Join the early-access waitlist."
+msgstr ""
+
+#: templates/base.html:33
+msgid "Ti Kloud — Deploy web apps from Git"
+msgstr ""
+
+#: templates/base.html:82
+msgid "Skip to content"
+msgstr ""
+
+#: templates/base.html:92
+msgid "Ti Kloud home"
+msgstr ""
+
+#: templates/base.html:113
+msgid "Primary"
+msgstr ""
+
+#: templates/base.html:114 templates/base.html:157 templates/base.html:237
+#: templates/pages/partials/_features.html:5
+msgid "Features"
+msgstr ""
+
+#: templates/base.html:115 templates/base.html:158 templates/base.html:238
+#: templates/pages/partials/_how_it_works.html:6
+msgid "How it works"
+msgstr ""
+
+#: templates/base.html:116 templates/base.html:159 templates/base.html:239
+#: templates/pages/partials/_pricing.html:6
+msgid "Pricing"
+msgstr ""
+
+#: templates/base.html:117 templates/base.html:160 templates/base.html:240
+#: templates/pages/partials/_faq.html:5
+msgid "FAQ"
+msgstr ""
+
+#: templates/base.html:118 templates/base.html:161
+msgid "Docs"
+msgstr ""
+
+#: templates/base.html:128 templates/base.html:165
+msgid "Dashboard"
+msgstr ""
+
+#: templates/base.html:130 templates/base.html:167
+msgid "Admin"
+msgstr ""
+
+#: templates/base.html:138 templates/base.html:177
+#: templates/pages/base_landing.html:10 templates/pages/partials/_hero.html:33
+#: templates/pages/partials/_pricing.html:69
+#: templates/pages/partials/_waitlist.html:59
+msgid "Join the waitlist"
+msgstr ""
+
+#: templates/base.html:143
+msgid "Open menu"
+msgstr ""
+
+#: templates/base.html:225
+msgid ""
+"An open-source PaaS for deploying web apps from Git. Built in public, self-"
+"hostable, and transparent about what is ready."
+msgstr ""
+
+#: templates/base.html:231
+msgid "Open source. Self-hostable. Built with Django."
+msgstr ""
+
+#: templates/base.html:235 templates/base.html:236
+msgid "Product"
+msgstr ""
+
+#: templates/base.html:243 templates/base.html:244
+msgid "Resources"
+msgstr ""
+
+#: templates/base.html:245
+msgid "Documentation"
+msgstr ""
+
+#: templates/base.html:246
+msgid "Changelog"
+msgstr ""
+
+#: templates/base.html:247
+msgid "Security"
+msgstr ""
+
+#: templates/base.html:251 templates/base.html:252
+msgid "Company"
+msgstr ""
+
+#: templates/base.html:253
+msgid "About"
+msgstr ""
+
+#: templates/base.html:254 templates/pages/terms.html:79
+msgid "Contact"
+msgstr ""
+
+#: templates/base.html:255
+msgid "Contribute"
+msgstr ""
+
+#: templates/base.html:258 templates/base.html:259
+#: templates/pages/privacy.html:21 templates/pages/terms.html:21
+msgid "Legal"
+msgstr ""
+
+#: templates/base.html:260
+msgid "License"
+msgstr ""
+
+#: templates/base.html:261
+msgid "Privacy"
+msgstr ""
+
+#: templates/base.html:262
+msgid "Terms"
+msgstr ""
+
+#: templates/base.html:270
+#, python-format
+msgid "© %(current_year)s Ti Kloud contributors."
+msgstr ""
+
+#: templates/base.html:272
+msgid "Code under the"
+msgstr ""
+
+#: templates/base.html:273
+msgid "license"
+msgstr ""
+
+#: templates/pages/base_landing.html:7 templates/pages/terms.html:51
+msgid "Early access"
+msgstr ""
+
+#: templates/pages/base_landing.html:8
+msgid "The waitlist is open while the first deploy workflow is built."
+msgstr ""
+
+#: templates/pages/home.html:4 templates/pages/home.html:8
+#: templates/pages/home.html:12
+msgid "Ti Kloud — Open-source PaaS for Git deployments"
+msgstr ""
+
+#: templates/pages/home.html:6
+msgid ""
+"Deploy web apps from Git with Ti Kloud, an open-source PaaS. Preview every "
+"branch, manage environment variables, and self-host on your own "
+"infrastructure."
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:6
+msgid "Who it is for"
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:9
+msgid "Built for people who ship and learn in public."
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:12
+msgid ""
+"Ti Kloud is designed for developers who want a deployment workflow they can "
+"inspect, afford, and run themselves."
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:19
+msgid "Indie developers"
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:21
+msgid "Ship a side project or client app without becoming the server operator."
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:28
+msgid "Students"
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:30
+msgid ""
+"Deploy coursework, portfolios, and learning projects with a real Git "
+"workflow."
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:37
+msgid "Open-source maintainers"
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:39
+msgid ""
+"Preview contributor branches without building a separate review environment "
+"by hand."
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:46
+msgid "Small teams and associations"
+msgstr ""
+
+#: templates/pages/partials/_audiences.html:48
+msgid ""
+"Share a deployment workflow and keep access tied to the identity provider "
+"you already run."
+msgstr ""
+
+#: templates/pages/partials/_difference.html:5
+msgid "Why open source"
+msgstr ""
+
+#: templates/pages/partials/_difference.html:8
+msgid "Open source is the difference."
+msgstr ""
+
+#: templates/pages/partials/_difference.html:11
+msgid ""
+"The platform is open source: the code, the issues, and the release history "
+"are public. You can inspect it, run the current codebase, and decide whether "
+"to trust the hosted workflow when it opens."
+msgstr ""
+
+#: templates/pages/partials/_difference.html:18
+msgid "Inspect every line"
+msgstr ""
+
+#: templates/pages/partials/_difference.html:20
+msgid ""
+"The source, the issues, and the release history are public. Read the "
+"implementation and run it yourself before you trust a hosted platform."
+msgstr ""
+
+#: templates/pages/partials/_difference.html:23
+msgid "Browse the repository"
+msgstr ""
+
+#: templates/pages/partials/_difference.html:30
+msgid "Self-host the current codebase"
+msgstr ""
+
+#: templates/pages/partials/_difference.html:32
+msgid ""
+"The repository includes a Docker image, production settings, and health "
+"checks. Run it on your own machine or cloud while the hosted product is "
+"built."
+msgstr ""
+
+#: templates/pages/partials/_difference.html:35
+msgid "Read the Docker guide"
+msgstr ""
+
+#: templates/pages/partials/_difference.html:42
+msgid "Keep your identity provider"
+msgstr ""
+
+#: templates/pages/partials/_difference.html:44
+msgid ""
+"Authentication goes through OpenStack Keystone. Role mapping and project "
+"scoping stay in the identity system you already operate."
+msgstr ""
+
+#: templates/pages/partials/_difference.html:47
+msgid "Read the authentication notes"
+msgstr ""
+
+#: templates/pages/partials/_faq.html:8
+msgid "Questions, answered."
+msgstr ""
+
+#: templates/pages/partials/_faq.html:11
+msgid ""
+"Straight answers about what is ready, what is planned, and how to run the "
+"code today."
+msgstr ""
+
+#: templates/pages/partials/_features.html:8
+msgid "What early access is building."
+msgstr ""
+
+#: templates/pages/partials/_features.html:11
+msgid ""
+"Each capability below is part of the deployment workflow under active "
+"development. The status is shown on every card so you know what is ready and "
+"what is still ahead."
+msgstr ""
+
+#: templates/pages/partials/_features.html:23
+#: templates/pages/partials/_features.html:36
+#: templates/pages/partials/_features.html:49
+#: templates/pages/partials/_features.html:62
+#: templates/pages/partials/_features.html:75
+#: templates/pages/partials/_features.html:88
+msgid "In development"
+msgstr ""
+
+#: templates/pages/partials/_features.html:25
+msgid "Git-based deployments"
+msgstr ""
+
+#: templates/pages/partials/_features.html:27
+msgid ""
+"Push a commit and let Ti Kloud build and release it from the repository."
+msgstr ""
+
+#: templates/pages/partials/_features.html:38
+msgid "Preview environments"
+msgstr ""
+
+#: templates/pages/partials/_features.html:40
+msgid "Give every branch a shareable URL with its own configuration."
+msgstr ""
+
+#: templates/pages/partials/_features.html:51
+msgid "Custom domains and TLS"
+msgstr ""
+
+#: templates/pages/partials/_features.html:53
+msgid ""
+"Attach your own domain and serve it over HTTPS without hand-managing "
+"certificates."
+msgstr ""
+
+#: templates/pages/partials/_features.html:64
+msgid "Environment variables"
+msgstr ""
+
+#: templates/pages/partials/_features.html:66
+msgid ""
+"Keep per-environment configuration out of the repository and inject it at "
+"build and runtime."
+msgstr ""
+
+#: templates/pages/partials/_features.html:77
+msgid "Build and runtime logs"
+msgstr ""
+
+#: templates/pages/partials/_features.html:79
+msgid "Follow a deployment from build output to request logs in one place."
+msgstr ""
+
+#: templates/pages/partials/_features.html:90
+msgid "Rollbacks"
+msgstr ""
+
+#: templates/pages/partials/_features.html:92
+msgid "Return to a known-good release when a deploy goes wrong."
+msgstr ""
+
+#: templates/pages/partials/_features.html:100
+msgid "Already in the codebase:"
+msgstr ""
+
+#: templates/pages/partials/_features.html:101
+msgid "Keystone SSO, Docker image, production settings, and health checks."
+msgstr ""
+
+#: templates/pages/partials/_features.html:103
+#: templates/pages/partials/_pricing.html:47
+msgid "Read the setup guide"
+msgstr ""
+
+#: templates/pages/partials/_hero.html:12
+msgid "Early access · Waitlist open"
+msgstr ""
+
+#: templates/pages/partials/_hero.html:16
+msgid ""
+"Deploy web apps from Git. <span class=\"bg-linear-to-r from-base-content via-"
+"base-content to-base-content/60 bg-clip-text text-transparent\"> Keep "
+"control of the platform. </span>"
+msgstr ""
+
+#: templates/pages/partials/_hero.html:25
+msgid ""
+"Ti Kloud is an open-source PaaS for shipping web applications from Git. "
+"Connect a repository, configure your project, and deploy — with preview "
+"environments, custom domains, and rollbacks on the early-access roadmap."
+msgstr ""
+
+#: templates/pages/partials/_hero.html:38
+msgid "View the source on GitHub"
+msgstr ""
+
+#: templates/pages/partials/_hero.html:43
+msgid ""
+"Open source under the MIT license. No credit card required to join the "
+"waitlist."
+msgstr ""
+
+#: templates/pages/partials/_hero.html:55
+msgid "build started"
+msgstr ""
+
+#: templates/pages/partials/_hero.html:56
+msgid "release complete"
+msgstr ""
+
+#: templates/pages/partials/_hero.html:57
+msgid "deployed to"
+msgstr ""
+
+#: templates/pages/partials/_hero.html:61
+msgid "Illustrative workflow. The hosted deploy pipeline is in development."
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:9
+msgid "From repository to URL in three steps."
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:12
+msgid ""
+"The early-access workflow is being built in public. The steps stay "
+"deliberately small."
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:20
+msgid "Connect a Git repository"
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:22
+msgid ""
+"Point Ti Kloud at a repository and choose the branch that represents "
+"production."
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:32
+msgid "Configure the project"
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:34
+msgid ""
+"Set the build command, the start command, and the environment variables the "
+"app needs."
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:44
+msgid "Deploy and share the URL"
+msgstr ""
+
+#: templates/pages/partials/_how_it_works.html:46
+msgid "Ship the release, open the URL, and inspect the build and runtime logs."
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:9
+msgid "Self-host for free. Hosted pricing when it's ready."
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:12
+msgid ""
+"The code is free to self-host today. Managed hosting has no published price "
+"yet."
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:19
+msgid "Self-hosted"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:21
+msgid "For developers who want to run the current codebase."
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:25
+msgid "license cost"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:30
+msgid "MIT-licensed source code"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:34
+msgid "Docker image and production settings"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:38
+msgid "Keystone authentication"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:42
+msgid "Health endpoints and structured logging"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:56
+msgid "Managed hosting"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:57
+msgid "Not announced"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:60
+msgid "For teams that want Ti Kloud to run the deployment workflow."
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:63
+msgid "TBA"
+msgstr ""
+
+#: templates/pages/partials/_pricing.html:66
+msgid ""
+"Pricing will be published before general availability. Waitlist members will "
+"hear first, and no credit card is required to join."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:5
+msgid "The problem"
+msgstr ""
+
+#: templates/pages/partials/_problem.html:8
+msgid "Deployment work is fragmented. Ti Kloud is built to collapse it."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:11
+msgid ""
+"Shipping a web app means stitching together a server, a CI pipeline, TLS, "
+"DNS, environment configuration, preview environments, and a way back when a "
+"release goes wrong. Each piece has its own dashboard and its own failure "
+"mode."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:22
+msgid "The work today"
+msgstr ""
+
+#: templates/pages/partials/_problem.html:26
+msgid "Provision and patch the server, then keep it patched."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:30
+msgid "Wire a CI pipeline for builds, tests, and releases."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:34
+msgid "Manage DNS, certificates, and redirects by hand."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:38
+msgid "Copy environment variables between machines and environments."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:42
+msgid "Build a separate preview stack for every review."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:46
+msgid "Find out a release broke production after traffic moved."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:54
+msgid "The workflow we're building"
+msgstr ""
+
+#: templates/pages/partials/_problem.html:58
+msgid "Connect a repository once and deploy from a push."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:62
+msgid "Keep build and release configuration in one place."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:66
+msgid "Attach a domain and serve it over HTTPS."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:70
+msgid "Set per-environment variables without committing secrets."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:74
+msgid "Review every branch on its own preview URL."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:78
+msgid "Inspect logs and return to a known-good release."
+msgstr ""
+
+#: templates/pages/partials/_problem.html:86
+msgid "Early access focuses on the core deploy path. Follow the build on"
+msgstr ""
+
+#: templates/pages/partials/_trust.html:2
+msgid "Project facts"
+msgstr ""
+
+#: templates/pages/partials/_trust.html:5
+msgid "What you can verify today"
+msgstr ""
+
+#: templates/pages/partials/_trust.html:10
+msgid "MIT licensed"
+msgstr ""
+
+#: templates/pages/partials/_trust.html:15
+msgid "Source on GitHub"
+msgstr ""
+
+#: templates/pages/partials/_trust.html:20
+msgid "Self-hostable"
+msgstr ""
+
+#: templates/pages/partials/_trust.html:23
+msgid "Django 6.1 + PostgreSQL"
+msgstr ""
+
+#: templates/pages/partials/_trust.html:26
+msgid "Keystone SSO"
+msgstr ""
+
+#: templates/pages/partials/_waitlist.html:10
+msgid "Be first to deploy with Ti Kloud."
+msgstr ""
+
+#: templates/pages/partials/_waitlist.html:13
+msgid ""
+"Join the early-access waitlist. We will contact you when the first hosted "
+"deploy workflow is ready."
+msgstr ""
+
+#: templates/pages/partials/_waitlist.html:41
+msgid "Website"
+msgstr ""
+
+#: templates/pages/partials/_waitlist.html:49
+msgid "I agree to the"
+msgstr ""
+
+#: templates/pages/partials/_waitlist.html:50
+msgid "privacy notice"
+msgstr ""
+
+#: templates/pages/partials/_waitlist.html:64
+msgid ""
+"We store your email address to contact you about early access. No spam, and "
+"deletion is available on request."
+msgstr ""
+
+#: templates/pages/privacy.html:6 templates/pages/privacy.html:10
+#: templates/pages/privacy.html:14
+msgid ""
+"How Ti Kloud handles the email address you submit to the early-access "
+"waitlist, and which cookies the site uses."
+msgstr ""
+
+#: templates/pages/privacy.html:27 templates/pages/terms.html:27
+msgid "Last updated: 5 December 2026"
+msgstr ""
+
+#: templates/pages/privacy.html:32
+msgid "Who is responsible"
+msgstr ""
+
+#: templates/pages/privacy.html:34
+msgid ""
+"The data controller is the Ti Kloud association, a French non-profit "
+"governed by the loi du 1er juillet 1901. This notice covers the marketing "
+"site at tikloud.org and the early-access waitlist."
+msgstr ""
+
+#: templates/pages/privacy.html:43
+msgid "What we collect"
+msgstr ""
+
+#: templates/pages/privacy.html:45
+msgid "If you join the waitlist, we store:"
+msgstr ""
+
+#: templates/pages/privacy.html:48
+msgid "the email address you submit;"
+msgstr ""
+
+#: templates/pages/privacy.html:49
+msgid "the page that submitted it (currently the homepage);"
+msgstr ""
+
+#: templates/pages/privacy.html:50
+msgid "the date and time of the submission."
+msgstr ""
+
+#: templates/pages/privacy.html:53
+msgid "We do not store your IP address or user agent in the waitlist database."
+msgstr ""
+
+#: templates/pages/privacy.html:58
+msgid "Why we collect it"
+msgstr ""
+
+#: templates/pages/privacy.html:60
+msgid ""
+"We use the email address only to contact you about early access to Ti Kloud. "
+"We do not sell it, rent it, or use it for advertising."
+msgstr ""
+
+#: templates/pages/privacy.html:65
+msgid "Legal basis"
+msgstr ""
+
+#: templates/pages/privacy.html:67
+msgid ""
+"We rely on your consent. You give it by checking the privacy notice box "
+"before submitting the form, and you can withdraw it at any time."
+msgstr ""
+
+#: templates/pages/privacy.html:72
+msgid "How long we keep it"
+msgstr ""
+
+#: templates/pages/privacy.html:74
+msgid ""
+"We keep waitlist entries until early access ends or until you ask us to "
+"delete your entry, whichever comes first."
+msgstr ""
+
+#: templates/pages/privacy.html:79
+msgid "Cookies and local storage"
+msgstr ""
+
+#: templates/pages/privacy.html:81
+msgid ""
+"The site uses a small number of strictly functional cookies and one local-"
+"storage key:"
+msgstr ""
+
+#: templates/pages/privacy.html:84
+msgid ""
+"a session cookie, used to keep you signed in after Keystone authentication;"
+msgstr ""
+
+#: templates/pages/privacy.html:85
+msgid ""
+"a CSRF cookie, used to protect forms against cross-site request forgery;"
+msgstr ""
+
+#: templates/pages/privacy.html:86
+msgid "a language cookie, used to remember your locale choice;"
+msgstr ""
+
+#: templates/pages/privacy.html:87
+msgid ""
+"a local-storage key that remembers whether you chose the light, dark, or "
+"system theme."
+msgstr ""
+
+#: templates/pages/privacy.html:90
+msgid ""
+"There is no analytics, advertising, or third-party tracking script on this "
+"site."
+msgstr ""
+
+#: templates/pages/privacy.html:95
+msgid "Your rights"
+msgstr ""
+
+#: templates/pages/privacy.html:97
+msgid ""
+"You can ask for access to your data, correction, deletion, or restriction of "
+"processing. You can also object to processing based on consent."
+msgstr ""
+
+#: templates/pages/privacy.html:100
+msgid ""
+"To make a request, contact the maintainers through the GitHub repository and "
+"ask for a private channel. Do not include personal data in a public issue."
+msgstr ""
+
+#: templates/pages/privacy.html:104 templates/pages/terms.html:82
+msgid "Contact the maintainers"
+msgstr ""
+
+#: templates/pages/privacy.html:110 templates/pages/terms.html:72
+msgid "Changes"
+msgstr ""
+
+#: templates/pages/privacy.html:112
+msgid ""
+"If this notice changes, we will update the date at the top of the page and, "
+"when the change is significant, tell waitlist members by email."
+msgstr ""
+
+#: templates/pages/privacy.html:118 templates/pages/terms.html:89
+msgid "Back to the homepage"
+msgstr ""
+
+#: templates/pages/terms.html:6 templates/pages/terms.html:10
+#: templates/pages/terms.html:14
+msgid ""
+"Terms for using the Ti Kloud marketing site and joining the early-access "
+"waitlist."
+msgstr ""
+
+#: templates/pages/terms.html:32
+msgid "The software"
+msgstr ""
+
+#: templates/pages/terms.html:34
+msgid ""
+"The Ti Kloud source code is licensed under the MIT license. The license "
+"governs your use, modification, and distribution of the code."
+msgstr ""
+
+#: templates/pages/terms.html:38
+msgid "Read the MIT license"
+msgstr ""
+
+#: templates/pages/terms.html:44
+msgid "This website"
+msgstr ""
+
+#: templates/pages/terms.html:46
+msgid ""
+"This site describes the Ti Kloud project and collects early-access interest. "
+"It is provided for information only and does not create a hosted service "
+"agreement."
+msgstr ""
+
+#: templates/pages/terms.html:53
+msgid ""
+"Joining the waitlist does not guarantee access. Hosted early access is not a "
+"production service and comes with no service-level agreement."
+msgstr ""
+
+#: templates/pages/terms.html:58
+msgid "Waitlist submissions"
+msgstr ""
+
+#: templates/pages/terms.html:60
+msgid ""
+"Submit only an email address you control. Do not submit someone else's "
+"address. We may remove entries that abuse the form or violate this rule."
+msgstr ""
+
+#: templates/pages/terms.html:65
+msgid "No warranty"
+msgstr ""
+
+#: templates/pages/terms.html:67
+msgid ""
+"The website and the code are provided as is, without warranties of any kind, "
+"to the extent permitted by law."
+msgstr ""
+
+#: templates/pages/terms.html:74
+msgid ""
+"We may update these terms as the project changes. The date at the top of the "
+"page shows the latest revision."
+msgstr ""
+
+#: templates/partials/_language_switcher.html:12
+#: templates/partials/_language_switcher.html:34
+#: templates/partials/_language_switcher.html:39
+msgid "Language"
+msgstr ""
+
+#: templates/partials/_language_switcher.html:49
+msgid "Go"
+msgstr ""
+
+#: templates/partials/_theme_toggle.html:5
+#: templates/partials/_theme_toggle.html:6
+#: templates/partials/_theme_toggle.html:52
+msgid "Theme"
+msgstr ""
+
+#: templates/partials/_theme_toggle.html:7
+#, python-brace-format
+msgid "Theme: {choice}"
+msgstr ""
+
+#: templates/partials/_theme_toggle.html:61
+#: templates/partials/_theme_toggle.html:63
+msgid "Light"
+msgstr ""
+
+#: templates/partials/_theme_toggle.html:74
+#: templates/partials/_theme_toggle.html:76
+msgid "Dark"
+msgstr ""
+
+#: templates/partials/_theme_toggle.html:87
+#: templates/partials/_theme_toggle.html:89
+msgid "System"
+msgstr ""

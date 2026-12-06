@@ -1,43 +1,284 @@
 {% load static %}
+{% load i18n %}
+{% translate "Deploy web apps from Git" as site_tagline %}
+{% translate "Ti Kloud is an open-source PaaS for deploying web applications from Git. Preview every branch, manage environment variables, and self-host on your own infrastructure." as site_description %}
+{% translate "Ti Kloud is an open-source PaaS for Git-based deployments, preview environments, and self-hosting. Join the early-access waitlist." as site_og_description %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme-choice="system">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}tikloud{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <title>{% block title %}Ti Kloud — {{ site_tagline }}{% endblock %}</title>
+    <meta
+      name="description"
+      content="{% block description %}{{ site_description }}{% endblock %}"
+    >
+    <link rel="canonical" href="{% block canonical %}{{ canonical_url }}{% endblock %}">
+    {% block robots %}<meta name="robots" content="index,follow">{% endblock %}
+    <link rel="icon" type="image/png" href="{% static 'og/logo.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'og/logo.png' %}">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Ti Kloud — {{ site_tagline }}{% endblock %}">
+    <meta
+      property="og:description"
+      content="{% block og_description %}{{ site_og_description }}{% endblock %}"
+    >
+    <meta property="og:url" content="{% block og_url %}{{ canonical_url }}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{{ og_image_url }}{% endblock %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{% translate 'Ti Kloud — Deploy web apps from Git' %}">
+    <meta property="og:site_name" content="{{ SITE_NAME }}">
+    <meta property="og:locale" content="{{ og_locale }}">
+    {% for locale in og_locale_alternates %}
+      <meta property="og:locale:alternate" content="{{ locale }}">
+    {% endfor %}
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}Ti Kloud — {{ site_tagline }}{% endblock %}">
+    <meta
+      name="twitter:description"
+      content="{% block twitter_description %}{{ site_og_description }}{% endblock %}"
+    >
+    <meta name="twitter:image" content="{% block twitter_image %}{{ og_image_url }}{% endblock %}">
+
+    {% block structured_data %}{% endblock %}
+    {% block head_extra %}{% endblock %}
+
+    <script>
+      (() => {
+        const key = "tikloud-theme";
+        let choice = "system";
+        try {
+          const stored = localStorage.getItem(key);
+          if (stored === "light" || stored === "dark" || stored === "system") {
+            choice = stored;
+          }
+        } catch (error) {}
+        const root = document.documentElement;
+        root.dataset.themeChoice = choice;
+        if (choice === "light") {
+          root.dataset.theme = "tikloud";
+        } else if (choice === "dark") {
+          root.dataset.theme = "tikloud-dark";
+        } else {
+          delete root.dataset.theme;
+        }
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const dark = choice === "dark" || (choice === "system" && prefersDark);
+        const color = dark ? "#000000" : "#ffffff";
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+          meta.setAttribute("content", color);
+        });
+      })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
   </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="{% url 'pages:home' %}">tikloud</a>
-      <nav>
-        {% if user.is_authenticated %}
-          <a href="{% url 'accounts:profile' %}">{{ user.get_username }}</a>
-          <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
-            {% csrf_token %}
-            <button type="submit">Sign out</button>
-          </form>
-        {% else %}
-          <a href="{% url 'accounts:login' %}">Sign in</a>
-        {% endif %}
-        <a href="{% url 'admin:index' %}">Admin</a>
-      </nav>
+  <body class="flex min-h-screen flex-col bg-base-100 text-base-content antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lg focus:outline-2 focus:outline-primary"
+    >
+      {% translate "Skip to content" %}
+    </a>
+
+    {% block announcement %}{% endblock %}
+
+    <header class="sticky top-0 z-50 border-b border-base-300/70 bg-base-100/80 backdrop-blur-xl">
+      <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <a
+          href="{% url 'pages:home' %}"
+          class="flex shrink-0 items-center gap-2 rounded-field text-base-content focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          aria-label="{% translate 'Ti Kloud home' %}"
+        >
+          <span class="grid size-7 place-items-center rounded-md bg-base-content text-base-100">
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+              <path d="m3 12 9 5 9-5" />
+              <path d="m3 16 9 5 9-5" />
+            </svg>
+          </span>
+          <span class="text-lg font-semibold tracking-tight">Ti Kloud</span>
+        </a>
+
+        <nav class="ml-4 hidden items-center gap-1 lg:flex" aria-label="{% translate 'Primary' %}">
+          <a class="btn btn-ghost btn-sm" href="{% url 'pages:home' %}#features">{% translate "Features" %}</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'pages:home' %}#how-it-works">{% translate "How it works" %}</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'pages:home' %}#pricing">{% translate "Pricing" %}</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'pages:home' %}#faq">{% translate "FAQ" %}</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/tikloud/tikloud#readme">{% translate "Docs" %}</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/tikloud/tikloud">GitHub</a>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-1.5">
+          {% include "partials/_language_switcher.html" %}
+          {% include "partials/_theme_toggle.html" %}
+
+          <div class="hidden items-center gap-2 lg:flex">
+            {% if user.is_authenticated %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'accounts:profile' %}">{% translate "Dashboard" %}</a>
+              {% if user.is_staff %}
+                <a class="btn btn-ghost btn-sm" href="{% url 'admin:index' %}">{% translate "Admin" %}</a>
+              {% endif %}
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="btn btn-primary btn-sm" type="submit">{% translate "Sign out" %}</button>
+              </form>
+            {% else %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+              <a class="btn btn-primary btn-sm" href="{% url 'pages:home' %}#waitlist">{% translate "Join the waitlist" %}</a>
+            {% endif %}
+          </div>
+
+          <details class="dropdown dropdown-end lg:hidden" data-mobile-menu>
+            <summary class="btn btn-ghost btn-square btn-sm list-none" aria-label="{% translate 'Open menu' %}">
+              <svg
+                viewBox="0 0 24 24"
+                class="size-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </summary>
+            <ul class="menu dropdown-content mt-3 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
+              <li><a href="{% url 'pages:home' %}#features">{% translate "Features" %}</a></li>
+              <li><a href="{% url 'pages:home' %}#how-it-works">{% translate "How it works" %}</a></li>
+              <li><a href="{% url 'pages:home' %}#pricing">{% translate "Pricing" %}</a></li>
+              <li><a href="{% url 'pages:home' %}#faq">{% translate "FAQ" %}</a></li>
+              <li><a href="https://github.com/tikloud/tikloud#readme">{% translate "Docs" %}</a></li>
+              <li><a href="https://github.com/tikloud/tikloud">GitHub</a></li>
+              <li class="menu-title mt-2 border-t border-base-300 pt-3">{% translate "Account" %}</li>
+              {% if user.is_authenticated %}
+                <li><a href="{% url 'accounts:profile' %}">{% translate "Dashboard" %}</a></li>
+                {% if user.is_staff %}
+                  <li><a href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
+                {% endif %}
+                <li>
+                  <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-left">{% translate "Sign out" %}</button>
+                  </form>
+                </li>
+              {% else %}
+                <li><a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a></li>
+                <li><a class="font-semibold" href="{% url 'pages:home' %}#waitlist">{% translate "Join the waitlist" %}</a></li>
+              {% endif %}
+            </ul>
+          </details>
+        </div>
+      </div>
     </header>
 
-    <main class="site-main">
-      {% if messages %}
-        <ul class="messages">
-          {% for message in messages %}
-            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
+    <main id="main" class="flex-1">
+      {% block messages %}
+        {% if messages %}
+          <div class="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+            {% for message in messages %}
+              <div role="alert" class="alert alert-{{ message.tags|default:'info' }} mb-3">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endblock %}
 
       {% block content %}{% endblock %}
     </main>
 
-    <footer class="site-footer">
-      <p>&copy; {% now "Y" %} tikloud</p>
+    <footer class="border-t border-base-300/70 bg-base-200/40">
+      <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <div class="footer sm:footer-horizontal">
+          <aside class="max-w-xs">
+            <div class="flex items-center gap-2">
+              <span class="grid size-7 place-items-center rounded-md bg-base-content text-base-100">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+                  <path d="m3 12 9 5 9-5" />
+                  <path d="m3 16 9 5 9-5" />
+                </svg>
+              </span>
+              <span class="text-lg font-semibold tracking-tight">Ti Kloud</span>
+            </div>
+            <p class="mt-3 text-sm text-base-content/60">
+              {% blocktranslate trimmed %}
+                An open-source PaaS for deploying web apps from Git. Built in public,
+                self-hostable, and transparent about what is ready.
+              {% endblocktranslate %}
+            </p>
+            <p class="mt-4 text-sm text-base-content/60">
+              {% translate "Open source. Self-hostable. Built with Django." %}
+            </p>
+          </aside>
+
+          <nav aria-label="{% translate 'Product' %}">
+            <h2 class="footer-title">{% translate "Product" %}</h2>
+            <a class="link link-hover" href="{% url 'pages:home' %}#features">{% translate "Features" %}</a>
+            <a class="link link-hover" href="{% url 'pages:home' %}#how-it-works">{% translate "How it works" %}</a>
+            <a class="link link-hover" href="{% url 'pages:home' %}#pricing">{% translate "Pricing" %}</a>
+            <a class="link link-hover" href="{% url 'pages:home' %}#faq">{% translate "FAQ" %}</a>
+          </nav>
+
+          <nav aria-label="{% translate 'Resources' %}">
+            <h2 class="footer-title">{% translate "Resources" %}</h2>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud#readme">{% translate "Documentation" %}</a>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud/releases">{% translate "Changelog" %}</a>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud/blob/main/SECURITY.md">{% translate "Security" %}</a>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud">GitHub</a>
+          </nav>
+
+          <nav aria-label="{% translate 'Company' %}">
+            <h2 class="footer-title">{% translate "Company" %}</h2>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud">{% translate "About" %}</a>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud/issues">{% translate "Contact" %}</a>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud/issues">{% translate "Contribute" %}</a>
+          </nav>
+
+          <nav aria-label="{% translate 'Legal' %}">
+            <h2 class="footer-title">{% translate "Legal" %}</h2>
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud/blob/main/LICENSE">{% translate "License" %}</a>
+            <a class="link link-hover" href="{% url 'pages:privacy' %}">{% translate "Privacy" %}</a>
+            <a class="link link-hover" href="{% url 'pages:terms' %}">{% translate "Terms" %}</a>
+          </nav>
+        </div>
+
+        <div
+          class="mt-12 flex flex-col gap-3 border-t border-base-300/70 pt-6 text-sm text-base-content/60 sm:flex-row sm:items-center sm:justify-between"
+        >
+          {% now "Y" as current_year %}
+          <p>{% blocktranslate %}© {{ current_year }} Ti Kloud contributors.{% endblocktranslate %}</p>
+          <p>
+            {% translate "Code under the" %}
+            <a class="link link-hover" href="https://github.com/tikloud/tikloud/blob/main/LICENSE">MIT {% translate "license" %}</a>.
+          </p>
+        </div>
+      </div>
     </footer>
+
+    <script src="{% static 'js/landing.js' %}" defer></script>
   </body>
 </html>

@@ -14,6 +14,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class UserManager(BaseUserManager):  # type: ignore[type-arg]  # generic only in stubs
@@ -81,11 +82,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     display_name = models.CharField(max_length=255, blank=True)
     is_active = models.BooleanField(
         default=True,
-        help_text="Unselect to block sign-in without deleting the Keystone identity.",
+        help_text=_("Unselect to block sign-in without deleting the Keystone identity."),
     )
     is_staff = models.BooleanField(
         default=False,
-        help_text="Derived from Keystone roles; controls Django admin access.",
+        help_text=_("Derived from Keystone roles; controls Django admin access."),
     )
     date_joined = models.DateTimeField(default=timezone.now)
 
@@ -102,8 +103,8 @@ class User(AbstractBaseUser, PermissionsMixin):
             ),
         ]
         ordering = ["username"]
-        verbose_name = "user"
-        verbose_name_plural = "users"
+        verbose_name = _("user")
+        verbose_name_plural = _("users")
 
     def __str__(self) -> str:
         return self.username

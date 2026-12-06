@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.http import HttpRequest
+from django.utils.translation import gettext_lazy as _
 
 from .forms import KeystoneAdminAuthenticationForm
 from .models import User
@@ -48,20 +49,20 @@ class UserAdmin(admin.ModelAdmin):  # type: ignore[type-arg]  # generic only in 
             },
         ),
         (
-            "Status",
+            _("Status"),
             {
                 "fields": ("is_active", "date_joined", "last_login"),
-                "description": (
+                "description": _(
                     "Clear the active flag to block sign-in immediately. "
                     "Keystone remains the source of truth for the identity."
                 ),
             },
         ),
         (
-            "Roles and permissions",
+            _("Roles and permissions"),
             {
                 "fields": ("is_staff", "is_superuser", "groups", "user_permissions"),
-                "description": (
+                "description": _(
                     "Derived from Keystone roles configured with KEYSTONE_STAFF_ROLES, "
                     "KEYSTONE_SUPERUSER_ROLES, and KEYSTONE_ROLE_MAP."
                 ),

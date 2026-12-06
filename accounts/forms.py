@@ -55,6 +55,21 @@ class KeystoneAuthenticationForm(_KeystoneCleanMixin, AuthenticationForm):
         "unavailable": UNAVAILABLE_MESSAGE,
     }
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.update(
+            {
+                "class": "input w-full",
+                "autocomplete": "username",
+            }
+        )
+        self.fields["password"].widget.attrs.update(
+            {
+                "class": "input w-full",
+                "autocomplete": "current-password",
+            }
+        )
+
 
 class KeystoneAdminAuthenticationForm(_KeystoneCleanMixin, AdminAuthenticationForm):
     """Admin login form with the same Keystone failure handling."""

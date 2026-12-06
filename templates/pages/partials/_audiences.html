@@ -1,0 +1,54 @@
+{% load i18n %}
+<section class="border-y border-base-300/60 bg-base-200/30 py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
+        {% translate "Who it is for" %}
+      </p>
+      <h2 class="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+        {% translate "Built for people who ship and learn in public." %}
+      </h2>
+      <p class="mt-4 text-pretty text-base-content/70">
+        {% translate "Ti Kloud is designed for developers who want a deployment workflow they can inspect, afford, and run themselves." %}
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <article class="card card-border bg-base-100">
+        <div class="card-body">
+          <h3 class="card-title text-base">{% translate "Indie developers" %}</h3>
+          <p class="text-sm text-base-content/70">
+            {% translate "Ship a side project or client app without becoming the server operator." %}
+          </p>
+        </div>
+      </article>
+
+      <article class="card card-border bg-base-100">
+        <div class="card-body">
+          <h3 class="card-title text-base">{% translate "Students" %}</h3>
+          <p class="text-sm text-base-content/70">
+            {% translate "Deploy coursework, portfolios, and learning projects with a real Git workflow." %}
+          </p>
+        </div>
+      </article>
+
+      <article class="card card-border bg-base-100">
+        <div class="card-body">
+          <h3 class="card-title text-base">{% translate "Open-source maintainers" %}</h3>
+          <p class="text-sm text-base-content/70">
+            {% translate "Preview contributor branches without building a separate review environment by hand." %}
+          </p>
+        </div>
+      </article>
+
+      <article class="card card-border bg-base-100">
+        <div class="card-body">
+          <h3 class="card-title text-base">{% translate "Small teams and associations" %}</h3>
+          <p class="text-sm text-base-content/70">
+            {% translate "Share a deployment workflow and keep access tied to the identity provider you already run." %}
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

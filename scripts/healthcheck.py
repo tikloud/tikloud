@@ -1,6 +1,6 @@
 """Container health check.
 
-Calls ``/healthz`` over loopback using a ``Host`` header that is guaranteed to
+Calls ``/health`` over loopback using a ``Host`` header that is guaranteed to
 be in ``ALLOWED_HOSTS``. Uses only the standard library because the runtime
 image does not ship curl.
 """
@@ -31,7 +31,7 @@ def main() -> int:
         try:
             connection.request(
                 "GET",
-                "/healthz",
+                "/health",
                 headers={"Host": host, "X-Forwarded-Proto": "https"},
             )
             return 0 if connection.getresponse().status == 200 else 1

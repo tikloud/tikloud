@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load i18n seo %}
+
+{% block title %}{% translate "Privacy notice" %} | Ti Kloud{% endblock %}
+
+{% block description %}{% translate "How Ti Kloud handles the email address you submit to the early-access waitlist, and which cookies the site uses." %}{% endblock %}
+
+{% block og_title %}{% translate "Privacy notice" %} | Ti Kloud{% endblock %}
+
+{% block og_description %}{% translate "How Ti Kloud handles the email address you submit to the early-access waitlist, and which cookies the site uses." %}{% endblock %}
+
+{% block twitter_title %}{% translate "Privacy notice" %} | Ti Kloud{% endblock %}
+
+{% block twitter_description %}{% translate "How Ti Kloud handles the email address you submit to the early-access waitlist, and which cookies the site uses." %}{% endblock %}
+
+{% block structured_data %}{% json_ld structured_data %}{% endblock %}
+
+{% block content %}
+  <article class="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
+      {% translate "Legal" %}
+    </p>
+    <h1 class="mt-3 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+      {% translate "Privacy notice" %}
+    </h1>
+    <p class="mt-4 text-base-content/70">
+      {% translate "Last updated: 5 December 2026" %}
+    </p>
+
+    <div class="mt-10 space-y-8 text-base-content/80">
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Who is responsible" %}</h2>
+        <p class="mt-3">
+          {% blocktranslate trimmed %}
+            The data controller is the Ti Kloud association, a French non-profit governed by
+            the loi du 1er juillet 1901. This notice covers the marketing site at tikloud.org
+            and the early-access waitlist.
+          {% endblocktranslate %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "What we collect" %}</h2>
+        <p class="mt-3">
+          {% translate "If you join the waitlist, we store:" %}
+        </p>
+        <ul class="mt-3 list-disc space-y-2 pl-6">
+          <li>{% translate "the email address you submit;" %}</li>
+          <li>{% translate "the page that submitted it (currently the homepage);" %}</li>
+          <li>{% translate "the date and time of the submission." %}</li>
+        </ul>
+        <p class="mt-3">
+          {% translate "We do not store your IP address or user agent in the waitlist database." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Why we collect it" %}</h2>
+        <p class="mt-3">
+          {% translate "We use the email address only to contact you about early access to Ti Kloud. We do not sell it, rent it, or use it for advertising." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Legal basis" %}</h2>
+        <p class="mt-3">
+          {% translate "We rely on your consent. You give it by checking the privacy notice box before submitting the form, and you can withdraw it at any time." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "How long we keep it" %}</h2>
+        <p class="mt-3">
+          {% translate "We keep waitlist entries until early access ends or until you ask us to delete your entry, whichever comes first." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Cookies and local storage" %}</h2>
+        <p class="mt-3">
+          {% translate "The site uses a small number of strictly functional cookies and one local-storage key:" %}
+        </p>
+        <ul class="mt-3 list-disc space-y-2 pl-6">
+          <li>{% translate "a session cookie, used to keep you signed in after Keystone authentication;" %}</li>
+          <li>{% translate "a CSRF cookie, used to protect forms against cross-site request forgery;" %}</li>
+          <li>{% translate "a language cookie, used to remember your locale choice;" %}</li>
+          <li>{% translate "a local-storage key that remembers whether you chose the light, dark, or system theme." %}</li>
+        </ul>
+        <p class="mt-3">
+          {% translate "There is no analytics, advertising, or third-party tracking script on this site." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Your rights" %}</h2>
+        <p class="mt-3">
+          {% translate "You can ask for access to your data, correction, deletion, or restriction of processing. You can also object to processing based on consent." %}
+        </p>
+        <p class="mt-3">
+          {% translate "To make a request, contact the maintainers through the GitHub repository and ask for a private channel. Do not include personal data in a public issue." %}
+        </p>
+        <p class="mt-3">
+          <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud/issues">
+            {% translate "Contact the maintainers" %} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Changes" %}</h2>
+        <p class="mt-3">
+          {% translate "If this notice changes, we will update the date at the top of the page and, when the change is significant, tell waitlist members by email." %}
+        </p>
+      </section>
+    </div>
+
+    <p class="mt-12 text-sm text-base-content/60">
+      <a class="link link-hover" href="{% url 'pages:home' %}">{% translate "Back to the homepage" %}</a>
+    </p>
+  </article>
+{% endblock %}

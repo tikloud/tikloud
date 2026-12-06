@@ -45,6 +45,29 @@ jobs:
       - name: Ruff format check
         run: ruff format --check .
 
+  assets:
+    name: Frontend assets
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build landing stylesheet
+        run: npm run build:css
+
+      - name: Verify stylesheet output
+        run: test -s static/css/landing.css
+
   checks:
     name: Django checks
     if: github.event_name != 'schedule'
@@ -137,6 +160,12 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements/dev.txt
+
+      - name: Install gettext
+        run: sudo apt-get update && sudo apt-get install -y gettext
+
+      - name: Compile translations
+        run: make compilemessages PYTHON=python
 
       - name: Prepare reports directory
         run: mkdir -p reports

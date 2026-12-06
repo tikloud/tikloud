@@ -1,8 +1,31 @@
-{% extends "base.html" %}
+{% extends "pages/base_landing.html" %}
+{% load i18n seo %}
 
-{% block title %}Home | tikloud{% endblock %}
+{% block title %}{% translate "Ti Kloud — Open-source PaaS for Git deployments" %}{% endblock %}
+
+{% block description %}{% translate "Deploy web apps from Git with Ti Kloud, an open-source PaaS. Preview every branch, manage environment variables, and self-host on your own infrastructure." %}{% endblock %}
+
+{% block og_title %}{% translate "Ti Kloud — Open-source PaaS for Git deployments" %}{% endblock %}
+
+{% block og_description %}{% translate "Ti Kloud is an open-source PaaS for Git-based deployments, preview environments, and self-hosting. Join the early-access waitlist." %}{% endblock %}
+
+{% block twitter_title %}{% translate "Ti Kloud — Open-source PaaS for Git deployments" %}{% endblock %}
+
+{% block twitter_description %}{% translate "Ti Kloud is an open-source PaaS for Git-based deployments, preview environments, and self-hosting. Join the early-access waitlist." %}{% endblock %}
+
+{% block structured_data %}{% json_ld structured_data %}{% endblock %}
+
+{% block messages %}{% endblock %}
 
 {% block content %}
-  <h1>tikloud</h1>
-  <p>The project is up and running.</p>
+  {% include "pages/partials/_hero.html" %}
+  {% include "pages/partials/_trust.html" %}
+  {% include "pages/partials/_problem.html" %}
+  {% include "pages/partials/_how_it_works.html" %}
+  {% include "pages/partials/_features.html" %}
+  {% include "pages/partials/_audiences.html" %}
+  {% include "pages/partials/_difference.html" %}
+  {% include "pages/partials/_pricing.html" %}
+  {% include "pages/partials/_faq.html" %}
+  {% include "pages/partials/_waitlist.html" %}
 {% endblock %}

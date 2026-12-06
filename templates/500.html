@@ -1,9 +1,17 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Something went wrong | tikloud{% endblock %}
+{% block title %}{% translate "Something went wrong" %} | Ti Kloud{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
 
 {% block content %}
-  <h1>Something went wrong</h1>
-  <p>An unexpected error occurred. Please try again in a few moments.</p>
-  <p><a href="{% url 'pages:home' %}">Return to the home page</a></p>
+  <section class="mx-auto flex w-full max-w-xl flex-col items-center px-4 py-24 text-center sm:px-6">
+    <p class="font-mono text-sm text-base-content/50">500</p>
+    <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{% translate "Something went wrong" %}</h1>
+    <p class="mt-4 text-base-content/70">
+      {% translate "An unexpected error occurred. Please try again in a few moments." %}
+    </p>
+    <a class="btn btn-primary mt-8" href="{% url 'pages:home' %}">{% translate "Return to the home page" %}</a>
+  </section>
 {% endblock %}

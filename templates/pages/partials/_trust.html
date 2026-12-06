@@ -1,0 +1,31 @@
+{% load i18n %}
+<section aria-label="{% translate 'Project facts' %}" class="border-b border-base-300/60 bg-base-200/30">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-center text-xs font-medium uppercase tracking-[0.2em] text-base-content/60">
+      {% translate "What you can verify today" %}
+    </p>
+    <ul class="mt-8 grid grid-cols-1 gap-4 text-center text-sm sm:grid-cols-2 lg:grid-cols-5">
+      <li>
+        <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud/blob/main/LICENSE">
+          {% translate "MIT licensed" %}
+        </a>
+      </li>
+      <li>
+        <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud">
+          {% translate "Source on GitHub" %}
+        </a>
+      </li>
+      <li>
+        <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud#docker">
+          {% translate "Self-hostable" %}
+        </a>
+      </li>
+      <li class="font-medium">{% translate "Django 6.1 + PostgreSQL" %}</li>
+      <li>
+        <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud/blob/main/docs/auth.md">
+          {% translate "Keystone SSO" %}
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>

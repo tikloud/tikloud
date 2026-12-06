@@ -1,7 +1,6 @@
 import uuid
 
 import responses
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -92,7 +91,7 @@ class AdminRoleRefreshTests(TestCase):
             reverse("accounts:login"), {"username": "alice", "password": "pw"}
         )
 
-        self.assertRedirects(response, settings.LOGIN_REDIRECT_URL)
+        self.assertRedirects(response, reverse("pages:home"))
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
 
         self.client.logout()
@@ -101,7 +100,7 @@ class AdminRoleRefreshTests(TestCase):
             reverse("accounts:login"), {"username": "alice", "password": "pw"}
         )
 
-        self.assertRedirects(response, settings.LOGIN_REDIRECT_URL)
+        self.assertRedirects(response, reverse("pages:home"))
         denied = self.client.get(reverse("admin:index"))
         self.assertEqual(denied.status_code, 302)
         self.assertTrue(denied["Location"].startswith(reverse("admin:login")))

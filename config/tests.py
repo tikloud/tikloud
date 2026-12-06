@@ -1,6 +1,8 @@
 import json
 import logging
+from typing import Any, cast
 
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase
@@ -40,6 +42,29 @@ class ErrorHandlerTests(TestCase):
 
         self.assertEqual(response.status_code, 500)
         self.assertIn(b"Something went wrong", response.content)
+
+
+class InternationalizationSettingsTests(TestCase):
+    def test_core_i18n_settings(self) -> None:
+        self.assertEqual(settings.LANGUAGE_CODE, "en")
+        self.assertIn("en", [code for code, _name in settings.LANGUAGES])
+        self.assertIn(settings.BASE_DIR / "locale", settings.LOCALE_PATHS)
+        self.assertEqual(settings.LANGUAGE_COOKIE_NAME, "tikloud-language")
+
+    def test_locale_middleware_is_between_session_and_common(self) -> None:
+        middleware = list(settings.MIDDLEWARE)
+        session = middleware.index("django.contrib.sessions.middleware.SessionMiddleware")
+        locale = middleware.index("django.middleware.locale.LocaleMiddleware")
+        common = middleware.index("django.middleware.common.CommonMiddleware")
+
+        self.assertLess(session, locale)
+        self.assertLess(locale, common)
+
+    def test_i18n_context_processor_is_enabled(self) -> None:
+        templates = cast(list[dict[str, Any]], settings.TEMPLATES)
+        processors = templates[0]["OPTIONS"]["context_processors"]
+
+        self.assertIn("django.template.context_processors.i18n", processors)
 
 
 class RequestIDMiddlewareTests(TestCase):

@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 @require_GET
 @never_cache
-def healthz(request: HttpRequest) -> JsonResponse:
+def health(request: HttpRequest) -> JsonResponse:
     """Liveness probe: the process is running and can answer HTTP requests."""
     return JsonResponse({"status": "ok"})
 

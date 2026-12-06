@@ -1,0 +1,53 @@
+{% load i18n %}
+{% get_available_languages as LANGUAGES %}
+{% if LANGUAGES|length > 1 %}
+  {% get_current_language as LANGUAGE_CODE %}
+  {% get_language_info_list for LANGUAGES as languages %}
+  {% if languages|length == 2 %}
+    <form
+      method="post"
+      action="{% url 'set_language' %}"
+      class="flex items-center gap-0.5"
+      role="group"
+      aria-label="{% translate 'Language' %}"
+    >
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% for language in languages %}
+        <button
+          type="submit"
+          name="language"
+          value="{{ language.code }}"
+          class="btn btn-sm {% if language.code == LANGUAGE_CODE %}btn-neutral{% else %}btn-ghost{% endif %}"
+          aria-label="{{ language.name_local|capfirst }}"
+          title="{{ language.name_local|capfirst }}"
+          {% if language.code == LANGUAGE_CODE %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}
+        >
+          {{ language.code|upper }}
+        </button>
+      {% endfor %}
+    </form>
+  {% else %}
+    <form method="post" action="{% url 'set_language' %}" class="flex items-center">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <label class="sr-only" for="language-select">{% translate "Language" %}</label>
+      <select
+        id="language-select"
+        name="language"
+        class="select select-sm"
+        aria-label="{% translate 'Language' %}"
+        onchange="this.form.submit()"
+      >
+        {% for language in languages %}
+          <option value="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} selected{% endif %}>
+            {{ language.name_local|capfirst }}
+          </option>
+        {% endfor %}
+      </select>
+      <noscript>
+        <button type="submit" class="btn btn-ghost btn-sm">{% translate "Go" %}</button>
+      </noscript>
+    </form>
+  {% endif %}
+{% endif %}

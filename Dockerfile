@@ -1,5 +1,34 @@
 # syntax=docker/dockerfile:1
 
+# Build the landing-page stylesheet (Tailwind CSS 4 + daisyUI 5) in a separate
+# stage so the runtime image needs no Node.js toolchain. Pinned by index digest
+# so builds are reproducible. Refresh with:
+#   docker pull node:22-alpine
+#   docker inspect --format='{{index .RepoDigests 0}}' node:22-alpine
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS assets
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY assets ./assets
+COPY templates ./templates
+RUN mkdir -p static/css && npm run build:css
+
+# Compile gettext catalogs in a separate stage so the runtime image does not
+# carry the GNU gettext toolchain. Source .po files are committed; .mo files
+# are generated here and in CI.
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS translations
+
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y gettext \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY locale ./locale
+RUN find locale -name '*.po' -exec sh -c 'msgfmt -o "${1%.po}.mo" "$1"' _ {} \;
+
 # Pinned by index digest so builds are reproducible. Refresh with:
 #   docker pull python:3.15-slim
 #   docker inspect --format='{{index .RepoDigests 0}}' python:3.15-slim
@@ -19,6 +48,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     && pip install -r requirements/production.txt
 
 COPY --chown=app:app . .
+COPY --from=assets /app/static/css/landing.css ./static/css/landing.css
+COPY --from=translations /app/locale ./locale
 
 # Static assets are baked into the image so a fresh container serves hashed
 # files without a manual collectstatic step. The credentials below are used

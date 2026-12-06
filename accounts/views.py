@@ -11,6 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.views.generic import TemplateView
 
@@ -34,7 +35,7 @@ def logout_view(request: HttpRequest) -> HttpResponse:
         keystone.revoke_token(stored.token)
 
     auth_logout(request)
-    messages.success(request, "You have been signed out.")
+    messages.success(request, _("You have been signed out."))
     return redirect(settings.LOGOUT_REDIRECT_URL)
 
 

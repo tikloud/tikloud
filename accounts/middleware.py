@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 def _login_redirect(request: HttpRequest) -> HttpResponseBase:
-    login_url = settings.LOGIN_URL
+    login_url = str(settings.LOGIN_URL)
     if request.path == login_url:
         return redirect(login_url)
     return redirect(f"{login_url}?{urlencode({'next': request.get_full_path()})}")

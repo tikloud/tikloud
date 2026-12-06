@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import responses
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -66,7 +65,7 @@ class KeystoneSessionMiddlewareTests(TestCase):
         response = self.client.get(reverse("accounts:profile"))
 
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(response["Location"].startswith(settings.LOGIN_URL))
+        self.assertTrue(response["Location"].startswith(reverse("accounts:login")))
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertEqual([call.request.method for call in responses.calls], ["POST"])
 
@@ -75,10 +74,10 @@ class KeystoneSessionMiddlewareTests(TestCase):
         self._login()
         self._set_session(expires_at=timezone.now() - timedelta(seconds=1))
 
-        response = self.client.get(settings.LOGIN_URL)
+        response = self.client.get(reverse("accounts:login"))
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response["Location"], settings.LOGIN_URL)
+        self.assertEqual(response["Location"], reverse("accounts:login"))
 
     @responses.activate
     def test_redirect_preserves_next_path(self) -> None:
@@ -123,7 +122,7 @@ class KeystoneSessionMiddlewareTests(TestCase):
         response = self.client.get(reverse("accounts:profile"))
 
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(response["Location"].startswith(settings.LOGIN_URL))
+        self.assertTrue(response["Location"].startswith(reverse("accounts:login")))
         self.assertNotIn("_auth_user_id", self.client.session)
 
     @responses.activate
@@ -135,7 +134,7 @@ class KeystoneSessionMiddlewareTests(TestCase):
         response = self.client.get(reverse("accounts:profile"))
 
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(response["Location"].startswith(settings.LOGIN_URL))
+        self.assertTrue(response["Location"].startswith(reverse("accounts:login")))
         self.assertNotIn("_auth_user_id", self.client.session)
 
     @responses.activate

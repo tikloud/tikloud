@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n seo %}
+
+{% block title %}{% translate "Terms of use" %} | Ti Kloud{% endblock %}
+
+{% block description %}{% translate "Terms for using the Ti Kloud marketing site and joining the early-access waitlist." %}{% endblock %}
+
+{% block og_title %}{% translate "Terms of use" %} | Ti Kloud{% endblock %}
+
+{% block og_description %}{% translate "Terms for using the Ti Kloud marketing site and joining the early-access waitlist." %}{% endblock %}
+
+{% block twitter_title %}{% translate "Terms of use" %} | Ti Kloud{% endblock %}
+
+{% block twitter_description %}{% translate "Terms for using the Ti Kloud marketing site and joining the early-access waitlist." %}{% endblock %}
+
+{% block structured_data %}{% json_ld structured_data %}{% endblock %}
+
+{% block content %}
+  <article class="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
+      {% translate "Legal" %}
+    </p>
+    <h1 class="mt-3 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+      {% translate "Terms of use" %}
+    </h1>
+    <p class="mt-4 text-base-content/70">
+      {% translate "Last updated: 5 December 2026" %}
+    </p>
+
+    <div class="mt-10 space-y-8 text-base-content/80">
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "The software" %}</h2>
+        <p class="mt-3">
+          {% translate "The Ti Kloud source code is licensed under the MIT license. The license governs your use, modification, and distribution of the code." %}
+        </p>
+        <p class="mt-3">
+          <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud/blob/main/LICENSE">
+            {% translate "Read the MIT license" %} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "This website" %}</h2>
+        <p class="mt-3">
+          {% translate "This site describes the Ti Kloud project and collects early-access interest. It is provided for information only and does not create a hosted service agreement." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Early access" %}</h2>
+        <p class="mt-3">
+          {% translate "Joining the waitlist does not guarantee access. Hosted early access is not a production service and comes with no service-level agreement." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Waitlist submissions" %}</h2>
+        <p class="mt-3">
+          {% translate "Submit only an email address you control. Do not submit someone else's address. We may remove entries that abuse the form or violate this rule." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "No warranty" %}</h2>
+        <p class="mt-3">
+          {% translate "The website and the code are provided as is, without warranties of any kind, to the extent permitted by law." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Changes" %}</h2>
+        <p class="mt-3">
+          {% translate "We may update these terms as the project changes. The date at the top of the page shows the latest revision." %}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold tracking-tight">{% translate "Contact" %}</h2>
+        <p class="mt-3">
+          <a class="link link-hover font-medium" href="https://github.com/tikloud/tikloud/issues">
+            {% translate "Contact the maintainers" %} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </section>
+    </div>
+
+    <p class="mt-12 text-sm text-base-content/60">
+      <a class="link link-hover" href="{% url 'pages:home' %}">{% translate "Back to the homepage" %}</a>
+    </p>
+  </article>
+{% endblock %}

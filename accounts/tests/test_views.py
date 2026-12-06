@@ -1,10 +1,10 @@
 import uuid
 
 import responses
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from accounts import keystone
 from accounts.tests.factories import UserFactory
@@ -19,7 +19,9 @@ class LoginViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "accounts/login.html")
+        self.assertTemplateUsed(response, "base.html")
         self.assertContains(response, "Sign in")
+        self.assertContains(response, "data-theme-menu")
 
     @responses.activate
     def test_successful_login_creates_user_and_stores_session(self) -> None:
@@ -29,7 +31,7 @@ class LoginViewTests(TestCase):
             reverse("accounts:login"), {"username": "alice", "password": "pw"}
         )
 
-        self.assertRedirects(response, settings.LOGIN_REDIRECT_URL)
+        self.assertRedirects(response, reverse("pages:home"))
         user = User.objects.get()
         self.assertEqual(user.pk, uuid.UUID(ALICE_ID))
         self.assertEqual(self.client.session[keystone.SESSION_KEY]["token"], TOKEN)
@@ -62,7 +64,7 @@ class LoginViewTests(TestCase):
             },
         )
 
-        self.assertRedirects(response, settings.LOGIN_REDIRECT_URL)
+        self.assertRedirects(response, reverse("pages:home"))
         self.assertNotIn("evil.example.com", response["Location"])
 
     @responses.activate
@@ -151,7 +153,7 @@ class LoginViewTests(TestCase):
 
         response = self.client.get(reverse("accounts:login"))
 
-        self.assertRedirects(response, settings.LOGIN_REDIRECT_URL)
+        self.assertRedirects(response, reverse("pages:home"))
 
 
 class LogoutViewTests(TestCase):
@@ -188,7 +190,7 @@ class LogoutViewTests(TestCase):
 
         response = self.client.post(reverse("accounts:logout"))
 
-        self.assertRedirects(response, settings.LOGOUT_REDIRECT_URL)
+        self.assertRedirects(response, reverse("accounts:login"))
         self.assertEqual(responses.calls[0].request.method, "DELETE")
         self.assertNotIn(keystone.SESSION_KEY, self.client.session)
         self.assertNotIn("_auth_user_id", self.client.session)
@@ -208,7 +210,18 @@ class ProfileViewTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         location = response["Location"]
-        self.assertTrue(location.startswith(settings.LOGIN_URL))
+        self.assertTrue(location.startswith(reverse("accounts:login")))
+        self.assertIn("next=", location)
+
+    @override_settings(LANGUAGES=[("en", "English"), ("zh-hans", "Simplified Chinese")])
+    def test_login_redirect_uses_active_language_prefix(self) -> None:
+        self.addCleanup(translation.deactivate_all)
+
+        response = self.client.get("/zh-hans/accounts/profile/")
+
+        self.assertEqual(response.status_code, 302)
+        location = response["Location"]
+        self.assertTrue(location.startswith("/zh-hans/accounts/login/"))
         self.assertIn("next=", location)
 
     @responses.activate
@@ -224,4 +237,5 @@ class ProfileViewTests(TestCase):
         self.assertContains(response, "demo")
         self.assertContains(response, "admin, member")
         self.assertContains(response, "2099-01-01")
+        self.assertContains(response, "data-theme-menu")
         self.assertNotContains(response, TOKEN)

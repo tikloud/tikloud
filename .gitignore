@@ -33,6 +33,13 @@ reports/
 .mypy_cache/
 .django_cache/
 
+# Frontend assets
+node_modules/
+static/css/landing.css
+
+# Translations (source .po files are committed; .mo files are generated)
+*.mo
+
 # OS / editors
 .DS_Store
 .idea/

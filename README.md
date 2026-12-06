@@ -1,10 +1,13 @@
-# tikloud
+# Ti Kloud
 
 Django 6.1 web application (server-rendered templates) backed by PostgreSQL.
+The public marketing site lives in the `pages` app and describes Ti Kloud, an
+open-source platform as a service for deploying web applications from Git.
 
 ## Requirements
 
 - Python 3.15.2 (see `.python-version`)
+- Node.js 22+ and npm (for the landing-page Tailwind/daisyUI build)
 - Docker (for the local PostgreSQL database)
 - GNU make
 
@@ -13,7 +16,7 @@ Django 6.1 web application (server-rendered templates) backed by PostgreSQL.
 ```bash
 python3 -m venv .venv
 
-make install          # pip install -r requirements/dev.txt
+make install          # pip deps + npm deps + landing stylesheet
 cp .env.example .env  # then set SECRET_KEY in .env
 
 make db-up            # docker compose up -d db
@@ -23,16 +26,28 @@ make fake-keystone    # terminal 1: development-only Keystone on :5000
 make run              # terminal 2
 ```
 
-Open http://localhost:8000/ for the home page and http://localhost:8000/admin/
+Open http://localhost:8000/ for the landing page and http://localhost:8000/admin/
 for the admin. Sign in with any username and password `password`; `admin` or
 `cloud-admin` receives the `admin` role. There is no local superuser and no
 `createsuperuser` step: every login is validated by Keystone. See
 [docs/auth.md](docs/auth.md) for a real Keystone deployment and the role
 mapping.
 
-`make` uses `.venv/bin/python` and `.venv/bin/pip` directly, so activating the
-virtualenv is optional. See [docs/setup.md](docs/setup.md) for every Make target,
-the developer tooling, parallel tests, and troubleshooting.
+`make` uses `.venv/bin/python`, `.venv/bin/pip`, and `npm` directly, so
+activating the virtualenv is optional. The landing page lives in
+`templates/pages/home.html` and is styled with Tailwind CSS 4 + daisyUI 5; after
+changing templates or classes run `make assets`, or keep `make watch-assets`
+running. `static/css/landing.css` is generated and not committed. See
+[docs/setup.md](docs/setup.md) for every Make target, the developer tooling,
+parallel tests, and troubleshooting.
+
+### Localization
+
+English is the source language and French is the first translated locale. The
+UI is fully wrapped for translation, and the language switcher appears because
+`LANGUAGES` contains more than one entry. Catalogs live in `locale/`; `.po`
+files are committed and `.mo` files are compiled in CI and the Docker build.
+See [docs/i18n.md](docs/i18n.md) for adding a language and the gettext workflow.
 
 ### Generate a secret key
 
@@ -57,7 +72,8 @@ Environment variables are read from `.env` (see `.env.example`):
 | `SECRET_KEY` | Required in production; startup fails on the insecure default. |
 | `DEBUG` | Defaults to `true` locally, forced off in production. |
 | `ALLOWED_HOSTS` | Comma-separated hostnames. Required in production. |
-| `CSRF_TRUSTED_ORIGINS` | Comma-separated origins, e.g. `https://tikloud.example.com`. |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated origins, e.g. `https://tikloud.org`. |
+| `SITE_URL` | Canonical public origin, e.g. `https://tikloud.org`. Used for canonicals, Open Graph, sitemap, and robots.txt. Production requires `https://`. |
 | `DATABASE_URL` | e.g. `postgres://user:pass@host:5432/db`. |
 | `CONN_MAX_AGE` | Database connection reuse in seconds (default 0 local, 60 production). |
 | `TIME_ZONE` | Defaults to `UTC`. |
@@ -100,10 +116,10 @@ lifecycle, downstream calls, and the development-only fake Keystone.
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /healthz` | Liveness; always `200` without touching the database. |
+| `GET /health` | Liveness; always `200` without touching the database. |
 | `GET /readyz` | Readiness; runs `SELECT 1` and returns `503` JSON if the database is unreachable. |
 
-Both are public and unauthenticated. The Docker image uses `/healthz` for its
+Both are public and unauthenticated. The Docker image uses `/health` for its
 `HEALTHCHECK`.
 
 ## Logging
@@ -218,8 +234,8 @@ runs `pip-audit` on every pull request and weekly.
 ```
 config/            settings, URLs, WSGI/ASGI entrypoints, middleware, logging
 accounts/          Keystone auth backend, user model, views, session middleware
-ops/               /healthz and /readyz probes
-pages/             template-rendered pages
+ops/               /health and /readyz probes
+pages/             marketing pages, waitlist, sitemap, and robots.txt
 templates/         project-level templates, including 403/404/500 pages
 static/            project-level static files
 requirements/      pip-tools sources and hashed locks

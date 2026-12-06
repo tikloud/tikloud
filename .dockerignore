@@ -2,6 +2,7 @@
 .gitignore
 .venv
 venv
+node_modules
 .env
 .env.*
 !.env.example
@@ -18,6 +19,8 @@ __pycache__
 *.py[cod]
 db.sqlite3
 staticfiles
+static/css/landing.css
 media
+*.mo
 .github
 README.md

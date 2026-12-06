@@ -1,0 +1,52 @@
+{% load i18n %}
+<section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+  <div class="max-w-2xl">
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
+      {% translate "Why open source" %}
+    </p>
+    <h2 class="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+      {% translate "Open source is the difference." %}
+    </h2>
+    <p class="mt-4 text-pretty text-base-content/70">
+      {% translate "The platform is open source: the code, the issues, and the release history are public. You can inspect it, run the current codebase, and decide whether to trust the hosted workflow when it opens." %}
+    </p>
+  </div>
+
+  <div class="mt-12 grid gap-4 lg:grid-cols-3">
+    <article class="card card-border bg-base-100">
+      <div class="card-body">
+        <h3 class="card-title text-base">{% translate "Inspect every line" %}</h3>
+        <p class="text-sm text-base-content/70">
+          {% translate "The source, the issues, and the release history are public. Read the implementation and run it yourself before you trust a hosted platform." %}
+        </p>
+        <a class="link link-hover mt-4 text-sm font-medium" href="https://github.com/tikloud/tikloud">
+          {% translate "Browse the repository" %} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="card card-border bg-base-100">
+      <div class="card-body">
+        <h3 class="card-title text-base">{% translate "Self-host the current codebase" %}</h3>
+        <p class="text-sm text-base-content/70">
+          {% translate "The repository includes a Docker image, production settings, and health checks. Run it on your own machine or cloud while the hosted product is built." %}
+        </p>
+        <a class="link link-hover mt-4 text-sm font-medium" href="https://github.com/tikloud/tikloud#docker">
+          {% translate "Read the Docker guide" %} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="card card-border bg-base-100">
+      <div class="card-body">
+        <h3 class="card-title text-base">{% translate "Keep your identity provider" %}</h3>
+        <p class="text-sm text-base-content/70">
+          {% translate "Authentication goes through OpenStack Keystone. Role mapping and project scoping stay in the identity system you already operate." %}
+        </p>
+        <a class="link link-hover mt-4 text-sm font-medium" href="https://github.com/tikloud/tikloud/blob/main/docs/auth.md">
+          {% translate "Read the authentication notes" %} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+  </div>
+</section>

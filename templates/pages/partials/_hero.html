@@ -1,0 +1,65 @@
+{% load i18n %}
+<section class="relative overflow-hidden border-b border-base-300/60">
+  <div class="pointer-events-none absolute inset-0 bg-grid fade-bottom opacity-60" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[34rem] hero-glow" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+    <div class="mx-auto max-w-3xl text-center">
+      <span
+        class="badge badge-outline gap-2 border-base-300 bg-base-100/70 px-3 py-3 text-xs font-medium text-base-content/70"
+      >
+        <span class="status status-warning status-xs"></span>
+        {% translate "Early access · Waitlist open" %}
+      </span>
+
+      <h1 class="mt-6 text-balance text-5xl font-semibold tracking-tighter sm:text-6xl lg:text-7xl">
+        {% blocktranslate trimmed %}
+          Deploy web apps from Git.
+          <span class="bg-linear-to-r from-base-content via-base-content to-base-content/60 bg-clip-text text-transparent">
+            Keep control of the platform.
+          </span>
+        {% endblocktranslate %}
+      </h1>
+
+      <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg text-base-content/70 sm:text-xl">
+        {% blocktranslate trimmed %}
+          Ti Kloud is an open-source PaaS for shipping web applications from Git. Connect a
+          repository, configure your project, and deploy — with preview environments, custom
+          domains, and rollbacks on the early-access roadmap.
+        {% endblocktranslate %}
+      </p>
+
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a class="btn btn-primary btn-lg" href="#waitlist">{% translate "Join the waitlist" %}</a>
+        <a
+          class="btn btn-outline btn-lg"
+          href="https://github.com/tikloud/tikloud"
+        >
+          {% translate "View the source on GitHub" %}
+        </a>
+      </div>
+
+      <p class="mt-4 text-sm text-base-content/60">
+        {% translate "Open source under the MIT license. No credit card required to join the waitlist." %}
+      </p>
+    </div>
+
+    <div class="relative mx-auto mt-16 max-w-3xl">
+      <div
+        class="pointer-events-none absolute -inset-x-4 -inset-y-5 rounded-box border border-base-300/60 bg-base-100/40"
+        aria-hidden="true"
+      ></div>
+
+      <div class="mockup-code relative overflow-x-auto rounded-box border border-base-300 text-sm shadow-2xl">
+        <pre data-prefix="$"><code>git push origin main</code></pre>
+        <pre data-prefix=">"><code>{% translate "build started" %}</code></pre>
+        <pre data-prefix=">"><code>{% translate "release complete" %}</code></pre>
+        <pre data-prefix="✓" class="text-success"><code>{% translate "deployed to" %} https://your-app.example.com</code></pre>
+      </div>
+
+      <p class="mt-3 text-center text-xs text-base-content/60">
+        {% translate "Illustrative workflow. The hosted deploy pipeline is in development." %}
+      </p>
+    </div>
+  </div>
+</section>

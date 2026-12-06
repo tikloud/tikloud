@@ -1,37 +1,93 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Profile | tikloud{% endblock %}
+{% block title %}{% translate "Profile" %} | Ti Kloud{% endblock %}
+
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
 
 {% block content %}
-  <h1>Profile</h1>
+  <section class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-base-content/60">
+          {% translate "Account" %}
+        </p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{% translate "Profile" %}</h1>
+      </div>
 
-  <dl class="profile">
-    <dt>Username</dt>
-    <dd>{{ user.username }}</dd>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline" type="submit">{% translate "Sign out" %}</button>
+      </form>
+    </div>
 
-    <dt>Domain</dt>
-    <dd>{{ user.domain_name }}</dd>
+    <div class="card card-border mt-8 bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title text-base">{% translate "Identity" %}</h2>
+        <dl class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
+              {% translate "Username" %}
+            </dt>
+            <dd class="mt-1 text-sm font-medium">{{ user.username }}</dd>
+          </div>
 
-    <dt>Display name</dt>
-    <dd>{{ user.display_name|default:"—" }}</dd>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
+              {% translate "Domain" %}
+            </dt>
+            <dd class="mt-1 text-sm font-medium">{{ user.domain_name }}</dd>
+          </div>
 
-    <dt>Email</dt>
-    <dd>{{ user.email|default:"—" }}</dd>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
+              {% translate "Display name" %}
+            </dt>
+            <dd class="mt-1 text-sm font-medium">{{ user.display_name|default:"—" }}</dd>
+          </div>
+
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
+              {% translate "Email" %}
+            </dt>
+            <dd class="mt-1 text-sm font-medium">{{ user.email|default:"—" }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
 
     {% if keystone_session %}
-      <dt>Project</dt>
-      <dd>{{ keystone_session.project_name|default:"—" }}</dd>
+      <div class="card card-border mt-6 bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title text-base">{% translate "Session" %}</h2>
+          <dl class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+            <div>
+              <dt class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
+                {% translate "Project" %}
+              </dt>
+              <dd class="mt-1 text-sm font-medium">{{ keystone_session.project_name|default:"—" }}</dd>
+            </div>
 
-      <dt>Roles</dt>
-      <dd>{{ keystone_session.sorted_roles|join:", "|default:"—" }}</dd>
+            <div>
+              <dt class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
+                {% translate "Roles" %}
+              </dt>
+              <dd class="mt-1 text-sm font-medium">
+                {{ keystone_session.sorted_roles|join:", "|default:"—" }}
+              </dd>
+            </div>
 
-      <dt>Token expires</dt>
-      <dd>{{ keystone_session.expires_at|date:"Y-m-d H:i:s T" }}</dd>
+            <div>
+              <dt class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/50">
+                {% translate "Token expires" %}
+              </dt>
+              <dd class="mt-1 text-sm font-medium">
+                {{ keystone_session.expires_at|date:"Y-m-d H:i:s T" }}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
     {% endif %}
-  </dl>
-
-  <form method="post" action="{% url 'accounts:logout' %}">
-    {% csrf_token %}
-    <button type="submit">Sign out</button>
-  </form>
+  </section>
 {% endblock %}

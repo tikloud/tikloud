@@ -4,6 +4,15 @@ The production image runs Gunicorn against `config.wsgi:application` with
 `config.settings.production`. WhiteNoise serves static files from the image,
 so no separate static host is required.
 
+The landing-page stylesheet is compiled in a dedicated Node.js build stage
+(Tailwind CSS 4 + daisyUI 5) before `collectstatic` runs. The generated
+`static/css/landing.css` is not committed and the runtime image contains no
+Node.js toolchain.
+
+Translation catalogs are compiled in a dedicated gettext build stage. Committed
+`.po` files are converted to `.mo` files and copied into the runtime image; the
+runtime image contains no gettext toolchain.
+
 ## Environment variables
 
 Required:
@@ -16,6 +25,7 @@ Required:
 | `DEFAULT_FROM_EMAIL` | Envelope/from address for application mail. |
 | `SERVER_EMAIL` | Address used for error mail (defaults to a local root address). |
 | `KEYSTONE_AUTH_URL` | Keystone v3 endpoint. Must be `https://` or startup fails. TLS verification cannot be disabled. |
+| `SITE_URL` | Canonical public origin. Must be `https://` or startup fails. Used for canonical links, Open Graph, sitemap, and robots.txt. |
 
 Commonly set:
 
@@ -79,7 +89,7 @@ the admin. To revoke access, remove the role in Keystone (and optionally clear
 `is_active` in the admin for an immediate block). See [auth.md](auth.md).
 
 The application must be able to reach Keystone from every web and migration
-container. A Keystone outage does not crash the app: `/healthz` and `/readyz`
+container. A Keystone outage does not crash the app: `/health` and `/readyz`
 still report the process and database state, and login shows a distinct
 identity-service error. Token revocation on logout is best-effort; an
 unreachable Keystone never blocks ending the local session.
@@ -126,14 +136,14 @@ change.
 
 | Endpoint | Purpose | Expected |
 | --- | --- | --- |
-| `GET /healthz` | Liveness. No database access. | `200 {"status": "ok"}` |
+| `GET /health` | Liveness. No database access. | `200 {"status": "ok"}` |
 | `GET /readyz` | Readiness. Runs `SELECT 1`. | `200 {"status": "ok", "database": "ok"}`; `503` when the database is unreachable |
 
-The image defines a `HEALTHCHECK` that calls `/healthz` with Python's standard
+The image defines a `HEALTHCHECK` that calls `/health` with Python's standard
 library (no `curl` in the image), using a `Host` header taken from
 `ALLOWED_HOSTS` and `X-Forwarded-Proto: https` so the HTTPS redirect does not
 turn the probe into a `301`. Point your load balancer or orchestrator's
-readiness probe at `/readyz` and its liveness probe at `/healthz`.
+readiness probe at `/readyz` and its liveness probe at `/health`.
 
 `/readyz` deliberately checks only the database. Keystone outages do not make
 the application unready to serve pages; login surfaces a distinct identity
@@ -152,7 +162,7 @@ information in their responses.
    backup (see [runbook.md](runbook.md)). Django migrations are not
    automatically reversible and destructive changes must be reversed
    deliberately.
-4. Confirm `/healthz` and `/readyz` return `200` before sending traffic.
+4. Confirm `/health` and `/readyz` return `200` before sending traffic.
 5. Record the incident and follow up with a postmortem.
 
 Roll forward when possible: additive migrations are usually safe to keep while

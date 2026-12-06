@@ -64,7 +64,7 @@ Stop application traffic (or scale the app to zero) before restoring.
    curl -fsS http://localhost:8000/readyz
    ```
 
-4. Restore traffic and confirm `/healthz` and `/readyz` return `200`.
+4. Restore traffic and confirm `/health` and `/readyz` return `200`.
 
 `--clean` drops existing objects before recreating them. Restoring over a live
 database can destroy data, so confirm the target first.
@@ -72,7 +72,7 @@ database can destroy data, so confirm the target first.
 ## Health endpoints
 
 ```bash
-curl -i http://localhost:8000/healthz   # 200, no database access
+curl -i http://localhost:8000/health   # 200, no database access
 curl -i http://localhost:8000/readyz    # 200, or 503 if the database is down
 ```
 
@@ -80,7 +80,7 @@ curl -i http://localhost:8000/readyz    # 200, or 503 if the database is down
 
 Authentication depends on Keystone, but the application stays up. Symptoms:
 
-- `/healthz` and `/readyz` return `200` (process and database are fine).
+- `/health` and `/readyz` return `200` (process and database are fine).
 - `POST /accounts/login/` or `/admin/login/` returns the login page with
   "identity service cannot be reached".
 - Existing sessions keep working through the outage. The session middleware
@@ -128,7 +128,7 @@ development never requires or initialises the SDK.
 
 ## Container health
 
-The image's `HEALTHCHECK` calls `/healthz` every 30 seconds. Inspect it with:
+The image's `HEALTHCHECK` calls `/health` every 30 seconds. Inspect it with:
 
 ```bash
 docker inspect --format='{{json .State.Health}}' <container>

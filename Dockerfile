@@ -5,7 +5,7 @@
 # so builds are reproducible. Refresh with:
 #   docker pull node:22-alpine
 #   docker inspect --format='{{index .RepoDigests 0}}' node:22-alpine
-FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS assets
+FROM node:25-alpine@sha256:bdf2cca6fe3dabd014ea60163eca3f0f7015fbd5c7ee1b0e9ccb4ced6eb02ef4 AS assets
 
 WORKDIR /app
 

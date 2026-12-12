@@ -79,8 +79,7 @@ FAQ_ITEMS: tuple[FAQItem, ...] = (
     FAQItem(
         question=_("How are environment variables managed?"),
         answer=_(
-            "Environment variables are planned per environment and stored outside your "
-            "repository."
+            "Environment variables are planned per environment and stored outside your repository."
         ),
     ),
 )

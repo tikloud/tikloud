@@ -3,9 +3,9 @@
 # Build the landing-page stylesheet (Tailwind CSS 4 + daisyUI 5) in a separate
 # stage so the runtime image needs no Node.js toolchain. Pinned by index digest
 # so builds are reproducible. Refresh with:
-#   docker pull node:22-alpine
-#   docker inspect --format='{{index .RepoDigests 0}}' node:22-alpine
-FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS assets
+#   docker pull node:26.15.0-alpine
+#   docker inspect --format='{{index .RepoDigests 0}}' node:26.15.0-alpine
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS assets
 
 WORKDIR /app
 

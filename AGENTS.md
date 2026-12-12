@@ -7,7 +7,7 @@ Tailwind CSS 4 + daisyUI 5 build compiled into `static/css/landing.css`.
 ## Setup and commands
 
 - Bootstrap: `make install`, `cp .env.example .env`, `make db-up`, `make migrate`.
-  `make install` needs Node 22+ and also runs `npm ci` plus the stylesheet build.
+  `make install` needs Node 26+ and also runs `npm ci` plus the stylesheet build.
 - Manual login requires `make fake-keystone` (terminal 1) and `make run`
   (terminal 2). Any username works with password `password`.
 - Make targets use `.venv/bin/python` and `npm`; activating the virtualenv is

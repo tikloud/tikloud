@@ -5,7 +5,7 @@
   "description": "Tailwind CSS and daisyUI build for the Ti Kloud landing page.",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "scripts": {
     "build:css": "tailwindcss -i ./assets/css/landing.css -o ./static/css/landing.css --minify",

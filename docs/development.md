@@ -1,216 +1,265 @@
-# Development
+# Development guide
 
-## Current state
+## Prerequisites
 
-This repository is documentation-only. There is no Cargo workspace, database
-migration, generated client or CI workflow yet. The first implementation task
-is the compatibility spike; the documents here are the design baseline it
-validates.
+For working on the generated clients and tooling:
 
-## Planned workspace layout
+- **Rust** stable with `rustfmt` and `clippy`
+- **Python 3.12+** with the toolkit requirements (`PyYAML`)
+- **Java 21** for OpenAPI Generator CLI
+- OpenAPI Generator CLI **7.28.0** (exact version pinned by the toolkit)
+- `git`, `gh` (for workflow dispatch and GitHub API operations) and
+  `curl`/`jq` for local inspection
+- Optional: `openapi-generator` installed locally (for example through
+  Homebrew); CI downloads the pinned JAR from the official GitHub release and
+  verifies its SHA-256
 
-```text
-console/
-├── crates/
-│   ├── console/                 # binary + web layer
-│   │   ├── src/
-│   │   │   ├── main.rs
-│   │   │   ├── app/             # Topcoat pages/layouts
-│   │   │   ├── api/             # Axum /api/v1 and operational routes
-│   │   │   ├── middleware/      # sessions, CSRF, request IDs, security headers
-│   │   │   └── views/           # shared view models and components
-│   │   └── assets/
-│   └── console-core/            # framework-independent domain and persistence
-│       ├── src/
-│       │   ├── identity.rs
-│       │   ├── clouds.rs
-│       │   ├── vault.rs
-│       │   ├── sessions.rs
-│       │   ├── inventory.rs
-│       │   ├── operations.rs
-│       │   ├── sync.rs
-│       │   ├── audit.rs
-│       │   └── preferences.rs
-│       └── migrations/
-├── docs/
-├── Cargo.toml
-├── Cargo.lock
-├── rust-toolchain.toml
-└── Topcoat.toml                  # if required by the pinned Topcoat version
+No OpenStack deployment is required for unit tests, generation checks or mock
+HTTP tests.
+
+## Repositories to clone
+
+Most changes involve one service plus the toolkit:
+
+```sh
+git clone https://github.com/tikloud/openstack-rust.git
+git clone https://github.com/tikloud/openstack-nova-rs.git
 ```
 
-The exact files are illustrative. The dependency direction is not:
-`console-core` must remain free of Topcoat and Axum types.
+The toolkit working tree is assumed to be at `../openstack-rust` relative to a
+service repository.
 
-## Version policy
+## Toolkit setup
 
-- Application releases use independent semantic versions, starting at
-  `0.1.0` for the first executable release.
-- Documentation records the supported OpenStack release (`2026.2` initially)
-  and the pinned versions of the Rust clients.
-- Topcoat is pre-1.0 and experimental. Pin an exact version in `Cargo.toml`,
-  commit `Cargo.lock`, and treat major/minor Topcoat upgrades as deliberate
-  migrations with UI regression checks.
-- Axum, Tokio, Toasty and the OpenStack clients are pinned by lockfile.
-  Dependabot may propose grouped patch/minor updates; major updates require
-  review and tests.
-- The OpenStack clients are consumed by their GitHub release tags (for example
-  Nova `v34.1.0`), never by copying generated source into this repository.
+```sh
+cd openstack-rust
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r tooling/requirements.txt
 
-## Compatibility spike
+# Core checks
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+```
 
-The spike is a throwaway or small proof-of-concept branch/binary that answers
-concrete questions before production code starts. Exit criteria:
+The pinned generator JAR can be fetched and verified with:
 
-1. **Single process composition**
-   - A Topcoat application and an Axum `/api/v1` + `/healthz` route surface run
-     in one process with shared state.
-   - A request ID, tracing layer, security-header layer and body limit apply to
-     both page and API routes.
-   - Record the chosen composition pattern and any Topcoat/Axum constraints.
-2. **Session storage**
-   - A Topcoat session survives across requests using a custom store backed by
-     Toasty.
-   - Session rotation, expiry and deletion work.
-   - CSRF strategy is demonstrated for at least one HTML form and one JSON
-     mutation.
-3. **Toasty portability**
-   - The same model definitions and migrations run against SQLite and
-     PostgreSQL.
-   - JSON payload storage, composite unique constraints, indexes and
-     lease-style guarded updates behave correctly on both.
-   - Migration locking/behaviour with two workers is understood.
-4. **OpenStack client integration**
-   - `openstack-keystone` login works against a mock Keystone server and
-     supplies a `TokenProvider` consumed by Nova/Glance/Neutron/Cinder clients.
-   - A cache refresh lists one resource type from a mock service and writes a
-     projection through Toasty.
-   - A mutation records an operation, handles an error with request ID and
-     schedules a targeted refresh.
-5. **Assets and UI**
-   - Topcoat's asset pipeline and Tailwind setup build without a Node toolchain
-     (or the required Node tooling is documented if unavoidable).
-   - At least one interactive shard/signal pattern and one non-JavaScript form
-     fallback are verified.
-6. **Background work**
-   - A Tokio worker claims a Toasty-backed run, handles graceful shutdown and
-     is reclaimed after an abandoned lease.
+```sh
+JAR="$(bash tooling/install_generator.sh)"
+java -jar "$JAR" version
+```
 
-The spike result is recorded in a short decision note under `docs/decisions/`
-and reflected in these documents before implementation begins.
+`install_generator.sh` caches under `~/.cache/openapi-generator-cli`, verifies a
+SHA-256 checksum and retries transient download failures.
 
-## Local development (planned)
+## Service repository checks
 
-Once code exists, a typical local loop is expected to be:
+```sh
+cd ../openstack-nova-rs
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --all-targets
+cargo doc --locked --no-deps
+```
 
-1. Configure the database URL and a development encryption key through
-   environment variables.
-2. Run migrations against a local SQLite file or a PostgreSQL container.
-3. Start the single console binary, optionally against a mock OpenStack server
-   or a development cloud.
-4. Run `cargo test` for domain and web tests.
+Tests are mock-server/unit tests; they do not require network access to an
+OpenStack cloud. Constructing `Client` with a `StaticTokenProvider` and endpoint
+override lets tests exercise configuration and request behavior offline.
 
-Exact commands and environment variable names will be added when the
-application scaffold exists. Secrets must not be committed, including
-development encryption keys or seeded cloud credentials.
+## Regenerating a service client
 
-## Testing strategy
+Generated files are owned by the generator. Never hand-edit `src/apis` or
+`src/models`; change the spec normalization, generator configuration or facade
+instead.
 
-### Domain unit tests
+Using a local `openapi-generator` command:
 
-- Intent validation (which actions are allowed for which resource states).
-- Scope isolation and cache query semantics.
-- Encryption/decryption round trips, key version selection and AAD binding.
-- Error classification from OpenStack status/body/request ID.
-- Freshness and backoff calculations with a controllable clock.
+```sh
+cd openstack-nova-rs
+../openstack-rust/.venv/bin/python ../openstack-rust/tooling/generate_service.py \
+  --service nova \
+  --package openstack-nova \
+  --repo-root . \
+  --generator "openapi-generator"
+```
 
-### Persistence tests
+Using the pinned JAR:
 
-- Run migrations from an empty database and from the previous schema version.
-- CRUD and query tests for every Toasty model with SQLite.
-- A smaller PostgreSQL suite running the same critical paths, including
-  concurrency/lease tests.
-- Tests that deleting/rebuilding a cloud's projections never touches another
-  cloud or project.
+```sh
+JAR="$(bash ../openstack-rust/tooling/install_generator.sh)"
+../openstack-rust/.venv/bin/python ../openstack-rust/tooling/generate_service.py \
+  --service nova \
+  --package openstack-nova \
+  --repo-root . \
+  --generator "java -jar $JAR"
+```
 
-### OpenStack adapter tests
+The script:
 
-- Use a mock HTTP server (for example `wiremock`) with captured/synthetic
-  OpenStack responses for Keystone, Nova, Glance, Neutron and Cinder.
-- Cover success, 4xx errors with request IDs, 429 with `Retry-After`, 5xx,
-  malformed responses, timeouts and cancellation.
-- Assert the exact `X-Auth-Token` header is sent by clients and never appears
-  in logs or error objects.
+1. reads Cargo package metadata for the version;
+2. loads `spec/openapi.yaml` and normalizes it in a temporary directory;
+3. applies any service-specific path-prefix transforms from
+   `tooling/services.json` (used by Nova and Cinder);
+4. invokes OpenAPI Generator with the fixed Rust options;
+5. replaces only `src/apis` and `src/models`;
+6. runs `rustfmt` on the generated files.
 
-### Web tests
+After regeneration, `git diff` should contain only expected generated changes.
+CI repeats generation and fails if committed files differ.
 
-- Call Axum API routes through a `tower::ServiceExt` request against an
-  ephemeral database and mock OpenStack.
-- Test Topcoat handlers/pages for status, rendered key content, form errors and
-  redirects where the framework supports handler-level rendering tests.
-- Check cookie attributes, CSRF rejection, session fixation/rotation and
-  cross-cloud/cross-project isolation.
-- Browser-driven end-to-end tests (for example Playwright) are optional for the
-  first slice because of the additional runtime; if added, they cover login,
-  one list refresh, one action flow and sign-out with a mock OpenStack.
+## Changing the normalization or generator options
 
-### Live-cloud tests
+1. Edit `tooling/normalize_spec.py` or `tooling/generate_service.py` in the
+   toolkit.
+2. Run the toolkit tests and regenerate at least one small service
+   (for example Placement) and one large service (Nova or Neutron) locally.
+3. Compile the results and inspect the generated diff for lost operations or
+   unexpectedly changed public types.
+4. Commit and push the toolkit change.
+5. Update the reusable workflow pin SHA in each service repository that should
+   pick up the change (see [Workflow pins](#workflow-pins)).
+6. Run CI; a toolkit-only change does not automatically regenerate every service
+   repository.
 
-Opt-in only, configured through environment secrets and a manual/scheduled
-workflow. They run read-only smoke checks by default and destructive actions
-only against disposable resources on a dedicated test project. Pull requests
-never require live OpenStack credentials.
+Important constraints in the normalizer:
 
-### Secret canary tests
+- Do not alter operation paths/methods except the explicit `strip_path_prefix`
+  rule for project-scoped APIs.
+- Preserve all properties and operations; union flattening changes type shape,
+  not field names.
+- Keep the output deterministic. Avoid timestamps, unstable ordering or
+  environment-dependent naming.
+- Add tests or sample-spec checks when fixing a normalizer bug.
 
-Seed distinctive fake passwords/tokens and assert they never appear in
-rendered HTML, API errors, tracing output or audit records.
+## Service-specific facade changes
 
-## Continuous integration (planned, not created yet)
+Hand-written code belongs in:
 
-Once the scaffold exists, per pull request CI should run:
+- `src/lib.rs` — module declarations and public re-exports;
+- `src/client.rs` — base URL and OpenAPI configuration construction;
+- `src/auth.rs` (Keystone only) — authentication flows;
+- tests and examples.
 
-- `cargo fmt --all -- --check`
-- `cargo clippy --locked --workspace --all-targets -- -D warnings`
-- `cargo test --locked --workspace`
-- persistence tests against SQLite and a PostgreSQL service container
-- Topcoat formatting/asset checks once UI code exists
-- `cargo doc --locked --workspace --no-deps`
-- dependency/license/advisory checks such as `cargo-deny`
-- documentation link checking for this repository's markdown
+If a generated model name or operation signature is awkward for consumers, do
+not patch generated code. Options:
 
-Branch protection should require the CI job and pull requests. Dependabot should
-cover Cargo and GitHub Actions, grouped for minor/patch updates. Topcoat and
-Toasty upgrades should run the UI and persistence suites and never auto-merge.
+- improve normalization or naming options in the toolkit;
+- add a hand-written convenience method in `client.rs`/`auth.rs`;
+- add a facade method in the underlying client repository rather than in an
+  application.
 
-## Release process (planned)
+## Adding a service
 
-- Tag releases as `vX.Y.Z` matching `Cargo.toml`.
-- Build and publish a container image only after the application exists and a
-  deployment design is reviewed.
-- Release notes summarize console changes and the supported OpenStack release
-  and client versions.
-- Database migrations are included in the release and must be forward-compatible
-  enough for rolling deployments, or the deployment guide must require a
-  maintenance window.
+1. Confirm the upstream spec exists and compiles with the pinned generator.
+2. Add the service entry to `tooling/services.json`.
+3. Add the upstream version to `tooling/openstack-release.json` and the release
+   tables in the organization docs and templates.
+4. Create the GitHub repository (public, Apache-2.0, description/topics).
+5. Scaffold from the toolkit:
 
-## Documentation changes
+   ```sh
+   cd openstack-rust
+   .venv/bin/python tooling/scaffold_service.py <service> \
+     --output-root .. \
+     --toolkit-sha "$(git rev-parse HEAD)" \
+     --upstream-commit <gtema-commit> \
+     --generator openapi-generator
+   ```
 
-Keep design documents synchronized with implementation decisions. When the
-spike or implementation changes a decision:
+6. Review generated output, add service-specific notes/tests as needed, run
+   `cargo test`, commit and push.
+7. Enable Dependabot alerts, automated security fixes, secret scanning, push
+   protection and branch protection.
+8. Watch CI, then release with the upstream service version.
 
-1. update the relevant document in the same pull request as the code change;
-2. add or update a decision record when the change alters a cross-cutting
-   choice;
-3. remove stale "planned" or "spike-dependent" labels once verified.
+The service is not considered supported until CI is green, the release exists
+and the organization documentation tables are updated.
 
-## Definition of ready for implementation
+## Spec updates
 
-- Compatibility spike exit criteria are met and recorded.
-- Pinned Topcoat/Axum/Toasty versions and composition pattern are known.
-- Toasty migration strategy is validated on both target databases.
-- The client facade methods needed for login, project switch and the first read
-  views exist in released client tags.
-- CI, Dependabot and branch-protection setup is approved for the new repository.
-- Security review signs off on session, CSRF and vault design before real
-  credentials are accepted.
+`spec/openapi.yaml` is an upstream snapshot. The scheduled/manual spec-update
+workflow:
+
+1. resolves the latest versioned file in the configured upstream directory
+   (or the fixed file for Swift);
+2. downloads it at the upstream commit and updates `spec/upstream.json`;
+3. regenerates the client and runs formatting, Clippy and tests;
+4. pushes an `automation/spec-update-...` branch and opens a pull request.
+
+It never auto-merges. If the generated diff introduces breaking API changes,
+review the upstream API changes and decide whether the next release needs a new
+upstream service version or a `+client.N` revision.
+
+To run it manually:
+
+```sh
+gh workflow run spec-update.yml --repo tikloud/openstack-nova-rs
+```
+
+## Workflow pins
+
+Service repositories call reusable workflows in `tikloud/openstack-rust` pinned
+to a full commit SHA via:
+
+```yaml
+uses: tikloud/openstack-rust/.github/workflows/service-ci.yml@<sha>
+with:
+  toolkit-ref: <sha>
+```
+
+The `toolkit-ref` input tells the reusable workflow which toolkit commit to
+check out. When a toolkit change must reach services:
+
+1. push the toolkit commit;
+2. replace the SHA in all service `.github/workflows/*.yml` files and release
+   workflow `uses` references;
+3. commit and push each service (or open PRs);
+4. watch CI.
+
+Release workflow input changes must be applied to every service's
+`.github/workflows/release.yml` caller as well as the reusable workflow.
+
+## Core updates
+
+`tooling/update_core_ref.py` compares the `openstack-core` git tag in a service
+`Cargo.toml` with the latest `openstack-rust` release. The `core-update`
+workflow updates the tag, runs `cargo update -p openstack-core`, tests and opens
+a pull request. Dependabot does not reliably update Git dependencies, which is
+why this dedicated updater exists.
+
+## Testing approach
+
+- **Core:** unit tests for token redaction, catalog parsing, endpoint/version
+  trimming, project ID helpers and API error parsing; mock-server auth tests in
+  Keystone cover token capture, caching, application credentials, error parsing
+  and generated-operation configuration.
+- **Service clients:** compile-time verification of every generated file; a
+  configuration test that builds an authenticated client, resolves the base URL
+  and checks user-agent/API-key behavior.
+- **CI:** regeneration drift, format, Clippy, tests and docs for every push/PR.
+- **Live OpenStack:** not part of default CI. Treat any live conformance tests as
+  opt-in and never put cloud credentials in pull-request workflows.
+
+When adding tests that mock HTTP, use synthetic tokens and never print them.
+
+## Documentation maintenance
+
+- Organization docs live here (`tikloud/tikloud`).
+- Service usage docs live in each service README.
+- Console docs live in `tikloud/console`.
+- Update release tables in this repository after every release or version
+  mapping change.
+- Check relative Markdown links before committing.
+
+## Troubleshooting
+
+| Symptom | Likely cause / fix |
+|---|---|
+| `openapi-generator` not found | Install the CLI or use `java -jar "$JAR"` |
+| CI `git diff` fails after regeneration | Generated files not committed, or local generator/toolkit version differs from the pinned SHA |
+| Compile errors in generated models | Spec contains a construct the normalizer did not handle; reproduce locally with the JAR and update normalization |
+| `cargo` cannot fetch `openstack-core` tag | Release/tag does not exist yet, or network cannot reach GitHub; confirm tag with `git ls-remote --tags` |
+| Maven/GitHub download failure | Use the pinned GitHub release asset and retry; checksum mismatch means the cached file must be deleted |
+| Workflow pin mismatch | Ensure both `@<sha>` and `toolkit-ref: <sha>` point to the same toolkit commit |
+| Generated code has an enum/type collision | Check `enumNameSuffix=Value`; fix naming in normalization rather than editing generated files |

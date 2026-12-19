@@ -1,139 +1,143 @@
-# console
+# Tikloud
 
-A Horizon-style web console for OpenStack, designed around a Rust stack:
-**Tokio, Axum, Topcoat and Toasty**.
+Main documentation for the **Tikloud** organization: Rust software for working
+with OpenStack, including typed API clients, shared client infrastructure,
+automation and the design of a Horizon-style console.
 
-> **Status: design phase.** This repository currently contains documentation
-> only. There is no application code, build configuration, database schema or
-> deployment artifact yet. The compatibility spike described in
-> [`docs/development.md`](docs/development.md) must happen before implementation
-> commitments are treated as final.
+> Tikloud is an independent organization. It is not an official OpenStack
+> project. OpenStack is a registered trademark of the OpenInfra Foundation.
 
-## Purpose
+## What Tikloud builds
 
-`console` is intended to give OpenStack operators and project users a focused
-web interface for everyday cloud work: inspect project resources, submit common
-lifecycle actions, follow asynchronous operations and understand failures,
-without requiring a separate JavaScript application stack.
-
-It is a **client of OpenStack's existing APIs**, not a replacement for any
-OpenStack service. It uses the Rust clients maintained under the
-[`tikloud`](https://github.com/tikloud) organization and keeps OpenStack as the
-source of truth.
-
-The first product slice covers:
-
-- **Keystone** — login, project scope and service catalog
-- **Nova** — servers, flavors and server lifecycle actions
-- **Glance** — images and image lifecycle actions
-- **Neutron** — networks, subnets and routers
-- **Cinder** — volumes and snapshots
-
-Placement is used indirectly by Nova and quota views. Additional services become
-feature modules after the first slice is stable.
-
-## Technology stack
-
-| Technology | Role in `console` | Notes |
+| Area | Status | Location |
 |---|---|---|
-| **Tokio** | Async runtime, background synchronization and graceful shutdown | Foundation for the whole process |
-| **Axum** | HTTP server foundation, JSON `/api/v1`, health endpoints and Tower middleware | Lives at the web boundary |
-| **Topcoat** | Server-rendered reactive HTML UI, routing, assets and components | Early-stage; kept behind the web layer and pinned |
-| **Toasty** | Async persistence for sessions, encrypted secrets, inventory cache, jobs, preferences and audit records | PostgreSQL in production, SQLite for local work/tests |
-| **OpenStack clients** | Typed calls, authentication, endpoint discovery and error details for OpenStack APIs | Existing repositories in `tikloud` |
+| **Rust clients for OpenStack APIs** | Implemented and released for 14 services | `tikloud/openstack-*-rs` repositories |
+| **Shared client foundation and generator tooling** | Implemented and released | [`tikloud/openstack-rust`](https://github.com/tikloud/openstack-rust) |
+| **Automation** | CI, spec refresh, core update, releases, Dependabot and repository protections | Per repository |
+| **Rust console** | Design documentation only; no application code yet | [`tikloud/console`](https://github.com/tikloud/console) |
 
-Topcoat is built on Axum. The intended deployment is **one process and one
-binary** serving both the Topcoat pages and the Axum API surface. The exact
-composition mechanism is a compatibility-spike item; see
-[`docs/architecture.md`](docs/architecture.md).
+The client repositories target OpenStack **2026.2 (Hibiscus)** and are versioned
+with the corresponding upstream OpenStack service versions.
+
+## Repository map
+
+| Repository | Purpose | Release |
+|---|---|---|
+| [`openstack-rust`](https://github.com/tikloud/openstack-rust) | `openstack-core`, OpenAPI Generator tooling, templates and reusable workflows | `v2026.2.0` |
+| [`openstack-keystone-rs`](https://github.com/tikloud/openstack-keystone-rs) | Identity API client and authentication | `v30.0.0` |
+| [`openstack-glance-rs`](https://github.com/tikloud/openstack-glance-rs) | Image API client | `v33.0.0` |
+| [`openstack-nova-rs`](https://github.com/tikloud/openstack-nova-rs) | Compute API client | `v34.1.0` |
+| [`openstack-placement-rs`](https://github.com/tikloud/openstack-placement-rs) | Placement API client | `v16.0.0` |
+| [`openstack-neutron-rs`](https://github.com/tikloud/openstack-neutron-rs) | Networking API client | `v29.0.0` |
+| [`openstack-cinder-rs`](https://github.com/tikloud/openstack-cinder-rs) | Block Storage API client | `v29.3.0` |
+| [`openstack-swift-rs`](https://github.com/tikloud/openstack-swift-rs) | Object Storage API client | `v2.38.3` |
+| [`openstack-ironic-rs`](https://github.com/tikloud/openstack-ironic-rs) | Bare Metal API client | `v39.1.0` |
+| [`openstack-octavia-rs`](https://github.com/tikloud/openstack-octavia-rs) | Load Balancer API client | `v19.0.0` |
+| [`openstack-designate-rs`](https://github.com/tikloud/openstack-designate-rs) | DNS API client | `v23.0.0` |
+| [`openstack-manila-rs`](https://github.com/tikloud/openstack-manila-rs) | Shared File Systems API client | `v23.0.2` |
+| [`openstack-barbican-rs`](https://github.com/tikloud/openstack-barbican-rs) | Key Manager API client | `v23.0.0` |
+| [`openstack-magnum-rs`](https://github.com/tikloud/openstack-magnum-rs) | Container Infrastructure Management API client | `v23.0.0` |
+| [`openstack-cyborg-rs`](https://github.com/tikloud/openstack-cyborg-rs) | Accelerator Lifecycle Management API client | `v17.0.1` |
+| [`console`](https://github.com/tikloud/console) | Design documentation for a Horizon-style console using Tokio, Axum, Topcoat and Toasty | Design phase |
+
+Detailed descriptions, dependencies and ownership are in
+[`docs/repositories.md`](docs/repositories.md).
 
 ## Architecture at a glance
 
 ```text
-Browser
-   │
-   ▼
-Topcoat pages  ──►  Axum /api/v1 and operational endpoints
-   │                         │
-   └────────────┬────────────┘
-                ▼
-        console-core domain layer
-   identity · inventory · operations · sync · vault · audit
-                │
-        ┌───────┴────────┐
-        ▼                ▼
-   Toasty database   OpenStack APIs
-   (cache + state)   (source of truth)
+                      ┌──────────────────────────────────────┐
+  Applications        │  tikloud/console (planned)           │
+  and services        │  Topcoat + Axum + Toasty + Tokio     │
+                      └──────────────────┬───────────────────┘
+                                         │
+                      ┌──────────────────▼───────────────────┐
+  Service clients     │  openstack-nova / glance / neutron   │
+                      │  keystone / cinder / ...             │
+                      └──────────────────┬───────────────────┘
+                                         │
+                      ┌──────────────────▼───────────────────┐
+  Shared foundation   │  openstack-core                      │
+                      │  sessions · tokens · catalog · errors │
+                      └──────────────────┬───────────────────┘
+                                         │ HTTPS
+                                         ▼
+                              OpenStack service APIs
 ```
 
-- **`console` web crate** — Topcoat views/components, Axum routes, middleware
-  and static assets.
-- **`console-core` domain crate** — framework-independent services, Toasty
-  models and migrations, credential encryption, sync workers and job
-  execution.
+`openstack-core` owns transport-independent session, token-provider, catalog,
+endpoint and error primitives. Each service repository adds generated
+OpenAPI models/operations plus a small hand-written facade. The console is a
+separate planned application that composes those clients with Axum, Topcoat and
+Toasty.
 
-Topcoat does not appear in the domain layer. OpenStack remains authoritative
-for every resource, permission and lifecycle state.
+See [`docs/architecture.md`](docs/architecture.md).
+
+## Using the clients
+
+Client crates are distributed through GitHub tags, not crates.io. A consumer
+adds `openstack-core` plus the service clients it needs:
+
+```toml
+[dependencies]
+openstack-core = { git = "https://github.com/tikloud/openstack-rust", tag = "v2026.2.0" }
+openstack-keystone = { git = "https://github.com/tikloud/openstack-keystone-rs", tag = "v30.0.0" }
+openstack-nova = { git = "https://github.com/tikloud/openstack-nova-rs", tag = "v34.1.0" }
+openstack-glance = { git = "https://github.com/tikloud/openstack-glance-rs", tag = "v33.0.0" }
+```
+
+`openstack-keystone` provides `KeystoneAuth` for password and
+application-credential authentication. Other clients use a shared
+`Session`/`TokenProvider` from `openstack-core`; they do not depend on the
+generated Keystone crate. Examples and service-specific endpoint notes are in
+each client repository's README.
 
 ## Documentation
 
-| Document | What it covers |
+| Document | Contents |
 |---|---|
-| [`docs/product-scope.md`](docs/product-scope.md) | Users, MVP capabilities, later modules and explicit non-goals |
-| [`docs/architecture.md`](docs/architecture.md) | Components, boundaries, request flows and technology responsibilities |
-| [`docs/authentication-security.md`](docs/authentication-security.md) | Keystone login, sessions, CSRF, credential encryption and audit |
-| [`docs/data-model.md`](docs/data-model.md) | Toasty entities, cache semantics, multi-cloud isolation and database choices |
-| [`docs/synchronization.md`](docs/synchronization.md) | Background refresh, stale reads, operation tracking, retries and rate limits |
-| [`docs/web-interface.md`](docs/web-interface.md) | Page map, navigation, resource views, action flows and accessibility |
-| [`docs/http-api.md`](docs/http-api.md) | Axum endpoint conventions, errors, pagination and versioning |
-| [`docs/development.md`](docs/development.md) | Planned workspace layout, compatibility spike, testing and CI expectations |
-| [`docs/deployment.md`](docs/deployment.md) | Process model, configuration, databases, keys, TLS and observability |
-| [`docs/decisions/0001-console-architecture.md`](docs/decisions/0001-console-architecture.md) | Architecture decision record for the console design |
-| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting and security-sensitive design areas |
+| [`docs/README.md`](docs/README.md) | Documentation index and audience |
+| [`docs/repositories.md`](docs/repositories.md) | Repository catalog, packages, releases and dependency relationships |
+| [`docs/architecture.md`](docs/architecture.md) | Client stack layering, authentication, generation and console context |
+| [`docs/openstack-support.md`](docs/openstack-support.md) | Supported OpenStack release, covered services, spec provenance and exclusions |
+| [`docs/versioning.md`](docs/versioning.md) | Per-service versioning, release validation, tags and client revisions |
+| [`docs/development.md`](docs/development.md) | Local builds, regeneration, adding services, testing and workflow pins |
+| [`docs/automation.md`](docs/automation.md) | CI, spec updates, core updates, releases, Dependabot and branch protections |
+| [`docs/console.md`](docs/console.md) | Console summary and link to its canonical documentation |
+| [`docs/security.md`](docs/security.md) | Security model, repository hardening, credentials and supply chain |
+| [`docs/roadmap.md`](docs/roadmap.md) | Current state, next steps and deferred scope |
+| [`docs/decisions/0001-organization-documentation.md`](docs/decisions/0001-organization-documentation.md) | Why this repository holds organization-level docs and `console` holds its own |
+| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting |
 
-## What this repository deliberately does not contain yet
+Per-service details remain in each service repository, especially its README,
+pinned spec and generation configuration. Console design details live in
+[`tikloud/console`](https://github.com/tikloud/console), not here.
 
-- No Rust source, `Cargo.toml` or lockfile
-- No database schema or migrations
-- No generated OpenStack client code
-- No GitHub Actions workflows or Dependabot configuration
-- No container image, Helm chart or deployment scripts
+## Current status
 
-Those arrive only after the design is reviewed and the Topcoat/Axum/Toasty
-compatibility spike establishes the constraints recorded in
-[`docs/development.md`](docs/development.md).
+As of 19 December 2026:
 
-## Related repositories
+- 14 service clients and the shared foundation are public, CI-green and
+  released for OpenStack 2026.2.
+- Each service release uses its upstream OpenStack service version (for example
+  Nova `v34.1.0`, Keystone `v30.0.0`). The shared foundation is `v2026.2.0`.
+- Spec refresh, core update and release workflows are operational; the first
+  automatic spec-update pull request was verified.
+- Branch protection, Dependabot alerts, automated security fixes, secret
+  scanning and push protection are enabled on the client repositories.
+- `tikloud/console` contains design documentation only; implementation starts
+  after its compatibility spike.
 
-| Repository | Relationship |
-|---|---|
-| [`tikloud/openstack-rust`](https://github.com/tikloud/openstack-rust) | Shared session, token-provider, catalog and error primitives; generator tooling |
-| [`tikloud/openstack-keystone-rs`](https://github.com/tikloud/openstack-keystone-rs) | Keystone v3 authentication and raw API surface |
-| [`tikloud/openstack-nova-rs`](https://github.com/tikloud/openstack-nova-rs) | Compute API client |
-| [`tikloud/openstack-glance-rs`](https://github.com/tikloud/openstack-glance-rs) | Image API client |
-| [`tikloud/openstack-neutron-rs`](https://github.com/tikloud/openstack-neutron-rs) | Networking API client |
-| [`tikloud/openstack-cinder-rs`](https://github.com/tikloud/openstack-cinder-rs) | Block Storage API client |
-
-The console consumes released client tags; it does not vendor generated clients
-or modify them in place.
-
-## Design status
-
-The documents distinguish between:
-
-- **Decided for the design** — constraints and choices this design assumes.
-- **Planned** — behavior the implementation should provide, subject to change.
-- **Spike-dependent** — details that must be verified against the pinned
-  Topcoat, Axum, Toasty and OpenStack client versions before coding begins.
-
-See [`docs/development.md`](docs/development.md) for the spike checklist.
+See [`docs/roadmap.md`](docs/roadmap.md) for what comes next.
 
 ## Contributing and security
 
-Contributions are expected to follow the architecture and scope documents.
-Report security issues privately as described in [`SECURITY.md`](SECURITY.md),
-not in public issues.
+- Read [`docs/development.md`](docs/development.md) before changing generated
+  clients or shared workflows.
+- Do not hand-edit generated files under `src/apis` or `src/models`; change the
+  spec normalization, generator configuration or hand-written facade instead.
+- Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
 
 ## License
 
-Apache-2.0. OpenStack is a registered trademark of the OpenInfra Foundation.
+Apache-2.0.

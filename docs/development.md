@@ -263,8 +263,8 @@ When adding tests that mock HTTP, use synthetic tokens and never print them.
 - Update the client tables in this repository after every release or version
   mapping change; product catalog/status/pricing claims are owned by the global
   product docs.
-- Customer-facing product documentation is bilingual French/English; client
-  foundation engineering docs are English-first. Keep the two roles distinct.
+- Customer-facing UI/emails/public copy are bilingual French/English; repository
+  documentation is English. Keep the two roles distinct.
 - Check relative Markdown links before committing.
 
 ## Troubleshooting

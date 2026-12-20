@@ -1,7 +1,5 @@
 # Ti Kloud
 
-**English** | [Français](README.fr.md)
-
 Ti Kloud is a managed **PaaS cloud provider based in La Réunion**. We are
 building a cloud platform that lets developers and organizations deploy, run
 and operate their applications and data close to home, with a French-first,
@@ -21,8 +19,9 @@ bilingual experience and local support.
 | **Global documentation** | Product, platform, tenancy, security, roadmap and engineering docs | this repository | Living documentation |
 | **Platform foundation** | Rust OpenStack clients, shared core and generation tooling | `tikloud/openstack-*` | Implemented foundation |
 
-The customer-facing language is **French**, with **English** available. Public
-surfaces and product documentation are designed for both languages.
+The customer-facing language is **French**, with **English** available. Customer-facing
+surfaces are designed for both languages; repository documentation is maintained in
+English.
 
 ## What Ti Kloud will offer
 
@@ -98,7 +97,7 @@ See [`docs/architecture.md`](docs/architecture.md) and
 | Document | Contents |
 |---|---|
 | [`docs/README.md`](docs/README.md) | Documentation index and reading paths |
-| [`docs/product.md`](docs/product.md) · [Français](docs/product.fr.md) | Ti Kloud vision, customers, managed PaaS and open product decisions |
+| [`docs/product.md`](docs/product.md) | Ti Kloud vision, customers, managed PaaS and open product decisions |
 | [`docs/architecture.md`](docs/architecture.md) | Console, control plane, OpenStack infrastructure and client foundation |
 | [`docs/tenancy.md`](docs/tenancy.md) | Accounts, organizations, roles, projects, quotas and resources |
 | [`docs/security-compliance.md`](docs/security-compliance.md) | Security model, data location, GDPR and compliance status |
@@ -115,16 +114,16 @@ See [`docs/architecture.md`](docs/architecture.md) and
 
 ## Language policy
 
-- **Customer-facing surfaces** — landing page, Console UI, onboarding, legal
-  notices and product documentation — are designed for **French and English**,
-  with French as the default for the La Réunion audience.
-- **Global product documentation** is available in French and English; the
-  product overview is published in both languages.
-- **Engineering documentation** for the OpenStack client foundation is
-  English-first technical material. Customer-facing feature claims must still
-  be reviewed in both languages.
-- Translations are versioned with the source; an out-of-date translation must
-  not introduce claims that are absent from the current product documentation.
+- **Customer-facing surfaces** — landing page, Console UI, onboarding, emails
+  and legal notices — are planned in **French and English**, with French as the
+  default for the La Réunion audience.
+- **Repository documentation** (global, Console, landing-page and engineering
+  docs) is maintained in **English**. The French and English public-site and
+  product UI copy will be produced when those surfaces are implemented.
+- Customer-facing feature claims must still be reviewed in both languages before
+  publication.
+- A translation must never introduce a claim absent from the current English
+  product documentation.
 
 ## Contributing and security
 

@@ -19,8 +19,8 @@ generic Horizon-style OpenStack console. The actual product direction is:
 
 The target launch offering is managed PaaS. Customers authenticate with Ti Kloud
 accounts, not Keystone accounts. Billing is a later phase. Customer-facing
-documentation and surfaces are bilingual French/English, with French default
-for the La Réunion audience.
+surfaces (UI, landing content, emails) are bilingual French/English, with French
+default for the La Réunion audience; repository documentation is English.
 
 ## Decision
 
@@ -37,9 +37,9 @@ for the La Réunion audience.
 5. Describe managed PaaS capabilities as candidate/planned until the exact
    launch catalog is decided. Do not present raw OpenStack resources as the
    customer product.
-6. Make French and English the languages of customer-facing surfaces and
-   product docs, with French default. Engineering docs for the client foundation
-   may remain English-first.
+6. Make French and English the languages of customer-facing surfaces (UI,
+   landing content, emails, public copy), with French default. Repository
+   documentation is maintained in English.
 7. Keep the implemented Rust client foundation technically documented as the
    platform's infrastructure layer; avoid reintroducing SDK-first framing into
    the product story.
@@ -57,6 +57,6 @@ for the La Réunion audience.
   must remain consistent with global product docs.
 - Client repositories stay valid technically but are no longer the public
   description of Ti Kloud.
-- Bilingual maintenance becomes part of every customer-facing change.
+- Bilingual review becomes part of every customer-facing change.
 - Some previously written Console/landing documents are superseded and should
   be rewritten, not treated as historical product commitments.

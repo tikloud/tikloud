@@ -85,7 +85,7 @@ The catalog is not final. Candidate deliverables:
 - quotas and usage visibility per project;
 - asynchronous operations with timeline, errors and request IDs;
 - backup/restore and scaling only where the chosen service supports them;
-- bilingual UI, emails and product docs;
+- bilingual UI, emails and public product content;
 - audit, admin/support tooling and operational runbooks.
 
 Before release, define the service catalog, limits, pricing/availability status

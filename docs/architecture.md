@@ -114,8 +114,8 @@ are validated in the Console compatibility spike.
 
 ### Language and localization
 
-- Customer-facing UI, landing content and product docs are bilingual **French +
-  English**, French default.
+- Customer-facing UI, landing content and public product copy are bilingual
+  **French + English**, French default; repository documentation is English.
 - Use i18n-ready message catalogs and locale-aware formatting (EUR, dates,
   `Indian/Reunion`, UTC+4).
 - English URL/content structure for the landing page is decided with hosting;

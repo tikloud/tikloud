@@ -30,12 +30,12 @@ or a real contact/waitlist destination.
 
 ## Planned bilingual content
 
-The canonical copy outline lives in the landing-page repository, with full
-French and English content documents:
+The canonical copy outline lives in the landing-page repository in English;
+final site copy must be authored and reviewed in both French and English before
+publication:
 
 - [Landing-page repository](https://github.com/tikloud/landing-page)
-- [English content brief](https://github.com/tikloud/landing-page/blob/main/docs/content.md)
-- [French content brief](https://github.com/tikloud/landing-page/blob/main/docs/content.fr.md)
+- [Content brief](https://github.com/tikloud/landing-page/blob/main/docs/content.md)
 - [Site design](https://github.com/tikloud/landing-page/blob/main/docs/site-design.md)
 - [Hosting options](https://github.com/tikloud/landing-page/blob/main/docs/hosting.md)
 

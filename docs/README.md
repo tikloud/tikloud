@@ -9,7 +9,7 @@ foundation used to build the platform.
 
 | If you want to… | Read |
 |---|---|
-| Understand Ti Kloud's product vision and audience | [`product.md`](product.md) · [`product.fr.md`](product.fr.md) |
+| Understand Ti Kloud's product vision and audience | [`product.md`](product.md) |
 | Understand Console, control plane, OpenStack and client roles | [`architecture.md`](architecture.md) |
 | Understand organizations, roles, projects, quotas and resources | [`tenancy.md`](tenancy.md) |
 | Review security, data location and compliance status | [`security-compliance.md`](security-compliance.md) |
@@ -39,13 +39,12 @@ foundation used to build the platform.
 
 ## Language
 
-Customer-facing product documentation is maintained in French and English, with
-French as the primary language for La Réunion customers. Start with
-[`product.fr.md`](product.fr.md) or [`product.md`](product.md). Engineering
-documentation for the OpenStack client foundation is English-first.
+Repository documentation is maintained in **English**. Customer-facing surfaces
+(landing page, Console UI, emails, public copy) are planned in French and
+English with French as the default; that customer-facing copy will be produced
+with the surface implementation and reviewed in both languages.
 
-See the language policy in the [English README](../README.md#language-policy)
-or [French README](../README.fr.md#politique-linguistique).
+See the language policy in the [README](../README.md#language-policy).
 
 ## Status labels
 

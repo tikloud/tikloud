@@ -1,7 +1,5 @@
 # Product overview
 
-[Français](product.fr.md) | **English**
-
 ## Mission
 
 **Ti Kloud is a managed PaaS cloud provider based in La Réunion.** The goal is
@@ -79,9 +77,9 @@ exposes them.
   regional context, timezone and language.
 - **Managed by default.** Customers focus on their application and data; Ti
   Kloud operates the platform layers underneath.
-- **French-first, bilingual by design.** The Console, landing page and product
-  documentation are designed in French and English, not translated as an
-  afterthought.
+- **French-first, bilingual by design.** The Console, landing page and
+  customer-facing content are designed in French and English, not translated as
+  an afterthought. Repository documentation is maintained in English.
 - **Transparent operations.** Every provisioning action should produce a
   followable operation and a clear error with a request ID; usage and quotas are
   visible in the Console.

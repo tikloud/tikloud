@@ -1,8 +1,13 @@
-# Automation
+# Client foundation automation
 
-All automation lives in each repository's `.github/` directory and calls
-reusable workflows in `tikloud/openstack-rust` at a pinned commit SHA. Service
-repositories do not duplicate workflow logic.
+This document describes automation for the Rust OpenStack client foundation
+used to build Ti Kloud's platform. Console and landing-page repositories will
+define their own CI/deployment workflows when implementation starts; they are
+not part of the client release train.
+
+All foundation automation lives in each repository's `.github/` directory and
+calls reusable workflows in `tikloud/openstack-rust` at a pinned commit SHA.
+Service repositories do not duplicate workflow logic.
 
 ## Overview
 

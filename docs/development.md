@@ -1,5 +1,16 @@
 # Development guide
 
+This guide covers engineering of the **Rust OpenStack client foundation** used
+by Ti Kloud's future control plane. The Console and landing page are separate
+product repositories with their own design/development documentation; they will
+gain code, build files and CI only after their compatibility spikes and scopes
+are approved.
+
+Ti Kloud is a managed PaaS provider. When working on the client foundation,
+remember that customers do not use these crates directly: the control plane is
+the expected consumer, and customer-facing features must go through Ti Kloud
+organizations, projects and service boundaries.
+
 ## Prerequisites
 
 For working on the generated clients and tooling:
@@ -245,11 +256,15 @@ When adding tests that mock HTTP, use synthetic tokens and never print them.
 
 ## Documentation maintenance
 
-- Organization docs live here (`tikloud/tikloud`).
+- Global Ti Kloud docs live here (`tikloud/tikloud`).
 - Service usage docs live in each service README.
-- Console docs live in `tikloud/console`.
-- Update release tables in this repository after every release or version
-  mapping change.
+- Console docs live in `tikloud/console`; landing-page docs live in
+  `tikloud/landing-page`.
+- Update the client tables in this repository after every release or version
+  mapping change; product catalog/status/pricing claims are owned by the global
+  product docs.
+- Customer-facing product documentation is bilingual French/English; client
+  foundation engineering docs are English-first. Keep the two roles distinct.
 - Check relative Markdown links before committing.
 
 ## Troubleshooting

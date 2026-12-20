@@ -1,229 +1,241 @@
-# Organization architecture
+# Platform architecture
 
-## Layers
+## Overview
 
-```text
-┌──────────────────────────────────────────────────────────────────────┐
-│ Applications                                                         │
-│ tikloud/console (planned): Tokio + Axum + Topcoat + Toasty            │
-└───────────────────────────────┬──────────────────────────────────────┘
-                                │ calls typed Rust clients
-┌───────────────────────────────▼──────────────────────────────────────┐
-│ Service clients (14 repositories)                                    │
-│ generated APIs/models + hand-written Client facade                   │
-│ keystone auth + nova/glance/neutron/cinder/... clients               │
-└───────────────────────────────┬──────────────────────────────────────┘
-                                │ depends on tag v2026.2.0
-┌───────────────────────────────▼──────────────────────────────────────┐
-│ openstack-core (tikloud/openstack-rust)                              │
-│ Session · TokenProvider · AccessToken · catalog · endpoint resolution │
-│ ApiError parsing · HTTP client with X-Auth-Token                      │
-└───────────────────────────────┬──────────────────────────────────────┘
-                                │ HTTPS
-┌───────────────────────────────▼──────────────────────────────────────┐
-│ OpenStack services                                                    │
-│ Keystone / Nova / Glance / Neutron / Cinder / ...                     │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-## Shared foundation: `openstack-core`
-
-`openstack-core` deliberately knows nothing about individual OpenStack APIs.
-
-- **`TokenProvider`** supplies an `AccessToken` asynchronously.
-  Implementations cache and refresh tokens.
-- **`AccessToken`** wraps the token in a secret container, records expiry,
-  issued time, project ID and the Keystone service catalog, and redacts the
-  value from `Debug`.
-- **`Session`** combines a provider, HTTP settings and endpoint overrides. It
-  resolves catalog endpoints by service type, interface and region.
-- **Endpoint helpers** remove duplicate version segments and handle
-  project-scoped base URLs.
-- **`ApiError`** parses common OpenStack error envelopes while retaining status,
-  title, message, code and request ID.
-
-`Session::http_client_with_token` adds `X-Auth-Token` as a default header on a
-reqwest client. This avoids using the generated `api_key` field, which would
-send the token under unrelated headers because OpenAPI Generator cannot
-represent multiple Keystone `apiKey` security schemes correctly.
-
-## Service clients
-
-Each service client is split into two parts.
-
-### Generated part
-
-`src/apis` and `src/models` are produced from a pinned OpenAPI specification by
-OpenAPI Generator's `rust` target. The generator uses:
-
-- `reqwest` with rustls TLS;
-- `serde` models;
-- single-request parameter structs;
-- an enum-name suffix (`Value`) to avoid collisions such as an enum named
-  `Default`;
-- no generation timestamp.
-
-Generated modules compile with warnings and Clippy suppressed at the module
-boundary. They are replaced by CI regeneration and must not be hand-edited.
-
-### Hand-written part
-
-`src/lib.rs` exposes generated modules and a `Client` facade. The facade:
-
-- resolves the service base URL (service-specific behavior when needed);
-- fetches the current token and creates an authenticated HTTP client;
-- sets the user agent;
-- constructs an OpenAPI Generator `Configuration`.
-
-Users call generated operations with that configuration. Keystone additionally
-provides an auth provider in `src/auth.rs`; other services rely only on
-`openstack-core`.
-
-## Authentication and tokens
-
-### Login
-
-`openstack-keystone::auth::KeystoneAuth` supports:
-
-- password authentication with user name or ID, optional user domain and
-  project/domain scope;
-- application-credential authentication;
-- auth URLs with or without a trailing `/v3`;
-- token caching with a 60-second refresh margin;
-- single-flight authentication through a Tokio mutex;
-- invalidation of a rejected cached token.
-
-Keystone returns the token in `X-Subject-Token`, not the response body. The
-generated Keystone operation returns only the body, so `KeystoneAuth`
-performs the auth request directly to capture and parse that header.
-
-### Service calls
-
-A service client depends on `openstack_core::TokenProvider`, not on Keystone.
-Applications can:
-
-1. use `KeystoneAuth` as the provider for a `Session`, or
-2. use `StaticTokenProvider` with an externally obtained token and an endpoint
-   override.
-
-`Session` selects a catalog endpoint by service type, interface (public,
-internal, admin) and optional region. A session endpoint override bypasses
-catalog lookup.
-
-### Project-scoped APIs
-
-Nova and Cinder APIs put the project ID in paths such as
-`/v2.1/{project_id}/servers` and `/v3/{project_id}/volumes`. The upstream specs
-omit that segment. The build normalizes those specs by stripping the leading
-version prefix, and the client facade builds the base URL as:
+Ti Kloud is a managed PaaS provider. Its architecture separates the customer
+experience from the infrastructure that runs workloads.
 
 ```text
-<service root>/<version>/<project_id>
+Customer (French / English)
+   │
+   ▼
+landing page (tikloud.org)          Console (console.tikloud.org)
+public discovery                    organizations · members · projects · PaaS resources
+   │                                          │
+   └──────────────────┬───────────────────────┘
+                      ▼
+          Ti Kloud control plane / platform API
+          accounts · orgs · memberships · projects · quotas
+          provisioning orchestration · operations · audit · usage
+          encrypted OpenStack service credentials
+                      │
+                      ▼
+          Rust OpenStack client foundation
+          openstack-core + keystone/nova/neutron/cinder/...
+                      │ HTTPS
+                      ▼
+          OpenStack infrastructure
+          Keystone · Nova · Neutron · Cinder · Glance · Octavia · ...
 ```
 
-The project ID comes from the token or `SessionConfig.project_id`. A
-project-scoped token is required unless the session explicitly supplies one.
+The diagram shows logical boundaries, not necessarily separate deployments or
+repositories. The control-plane repository boundary is an open implementation
+decision; the Console must not bypass it to call OpenStack with customer
+browser credentials.
 
-### Catalog endpoint quirks
+## Surfaces
 
-| Service | Endpoint behavior |
+### Landing page — `tikloud.org` (planned)
+
+- Public, unauthenticated discovery site for prospective customers.
+- Explains Ti Kloud, managed PaaS, the La Réunion positioning, planned
+  capabilities, contact/waitlist and links to Console/docs.
+- Does not expose customer data, platform internals or unverified product
+  claims.
+- French and English, French default. See [`landing-page.md`](landing-page.md).
+
+### Console — `console.tikloud.org` (planned)
+
+- Authenticated web application for Ti Kloud customers.
+- Manages Ti Kloud accounts, organizations, memberships, invitations, roles,
+  projects, quotas and PaaS resources.
+- Server-rendered web UI using the planned Tokio/Axum/Topcoat/Toasty stack plus
+  a Console backend/BFF that calls the Ti Kloud control plane.
+- Billing is a later phase.
+- Canonical design lives in [`tikloud/console`](https://github.com/tikloud/console).
+  See [`console.md`](console.md).
+
+### Ti Kloud control plane / platform API (planned)
+
+Owns the platform domain and privileged operations:
+
+- customer accounts, authentication and organization membership (or integrates
+  with a dedicated identity service);
+- project lifecycle, quotas and usage accounting;
+- PaaS provisioning/orchestration (applications, databases and future managed
+  services);
+- mapping organizations/projects to isolated OpenStack projects and service
+  credentials;
+- operation tracking, retries/reconciliation, audit and platform administration;
+- eventually a public API for automation.
+
+It is the only layer that holds OpenStack service credentials and talks to
+OpenStack on behalf of customer operations. Customer browsers never receive
+Keystone tokens or infrastructure credentials.
+
+### Rust OpenStack client foundation (implemented)
+
+Repositories: `tikloud/openstack-rust` and `tikloud/openstack-*-rs`.
+
+- `openstack-core` supplies sessions, token providers, catalog endpoint
+  resolution, project-scoped URL handling and OpenStack error parsing.
+- Service crates provide generated API operations/models plus hand-written
+  facades (Keystone authentication first).
+- The clients are infrastructure building blocks used by the control plane;
+  customer-facing services should wrap them in intent-level control-plane
+  operations rather than exposing generated APIs directly.
+- Coverage and versioning: OpenStack 2026.2, 14 services, per-service versions.
+  See [`openstack-support.md`](openstack-support.md) and
+  [`repositories.md`](repositories.md).
+
+### OpenStack infrastructure
+
+Acts as the execution substrate: identity/projects, compute, networking,
+block/file/object storage, images, load balancing and other services as the
+control plane needs them. It is not the customer-facing product.
+
+## Technology stack
+
+### Customer product
+
+The planned Console and, if selected, landing page use the Rust ecosystem:
+
+| Technology | Role |
 |---|---|
-| Keystone | Catalog may include `/v3`; generated paths include `/v3`, so a matching trailing version is removed |
-| Glance, Neutron, Ironic, Octavia, Designate, Barbican, Magnum, Cyborg | Resolve endpoint and remove trailing version only when generated paths already include it |
-| Placement | Paths are version-relative; endpoint URL is used as-is |
-| Manila | Catalog endpoint already carries the version/project scope; paths are relative to it |
-| Swift | Catalog endpoint includes the account; base is resolved to the service root and generated operations receive `{account}` |
-| Nova, Cinder | Project ID inserted into base URL; version prefixes removed from generated paths |
+| **Tokio** | Async runtime, background jobs, graceful shutdown |
+| **Axum** | HTTP layer, JSON API for the Console, health/operational endpoints |
+| **Topcoat** | Server-rendered reactive UI, routing and assets (pre-1.0; pinned) |
+| **Toasty** | Persistence for Console and, where chosen, control-plane data |
+| **PostgreSQL** | Production database; SQLite for local tests/development |
+| **Rust OpenStack clients** | Typed access to OpenStack from the control plane |
 
-## Generation pipeline
+Topcoat/Axum exact composition, Toasty portability and background-job details
+are validated in the Console compatibility spike.
 
-```text
-gtema/openstack generated spec snapshot (pinned commit)
-        │
-        ▼
-spec/openapi.yaml  +  spec/upstream.json (provenance, release versions)
-        │
-        ▼  normalize_spec.py (deterministic)
-JSON used as generator input (not committed)
-        │
-        ▼  openapi-generator 7.28.0 (rust target)
-temporary generated output
-        │
-        ▼  copy only src/apis and src/models; rustfmt
-service repository
-        │
-        ▼  cargo fmt --check / clippy / test / doc, git diff check
-CI
-```
+### Language and localization
 
-### Why normalization exists
+- Customer-facing UI, landing content and product docs are bilingual **French +
+  English**, French default.
+- Use i18n-ready message catalogs and locale-aware formatting (EUR, dates,
+  `Indian/Reunion`, UTC+4).
+- English URL/content structure for the landing page is decided with hosting;
+  French is the canonical default experience.
+- User-facing emails (verification, invitations, password reset,
+  provisioning notifications) are bilingual.
 
-OpenStack's code-generated specs use OpenAPI 3.1 JSON Schema constructs that
-OpenAPI Generator's Rust target cannot compile:
+## Identity and access
 
-- type arrays such as `["string", "null"]` or `["integer", "string"]`;
-- unsupported `anyOf`/`allOf` and unions whose Rust variants collide;
-- microversion/action trees encoded as large `oneOf` unions;
-- occasional missing response declarations.
+- **Customers** authenticate with a Ti Kloud account. They do not receive
+  Keystone accounts or tokens as part of the normal experience.
+- Console sessions are server-side and identified by an opaque cookie scoped to
+  `console.tikloud.org`; the browser never stores bearer tokens.
+- Console authorization uses organization roles and project membership scopes,
+  then the control plane enforces access to projects/resources.
+- The control plane uses a separate identity for OpenStack: per-tenant/project
+  service credentials with least privilege, stored encrypted and rotated, or an
+  equivalent scoped service-account mechanism. These credentials never leave
+  the platform boundary.
+- Organization SSO/OIDC/SAML and MFA are planned extensions; passwords/sessions
+  are designed to be replaceable by external identity.
 
-The normalizer:
+Detailed Console security is in
+[tikloud/console authentication and security](https://github.com/tikloud/console/blob/main/docs/authentication-security.md)
+(rewritten as part of the Console product direction).
 
-- chooses a concrete type for type arrays and records nullability;
-- merges object unions into one object with merged optional properties;
-- collapses scalar unions to a usable scalar type;
-- handles `allOf` as a merged object;
-- removes `additionalProperties` from non-object schemas;
-- removes unsupported `mutualTLS` security schemes and dangling security
-  references;
-- flattens union constructs recursively, including in parameters.
+## Tenancy mapping
 
-Every operation and field is retained, but discriminated union typing is lost:
-a field that is one of several schemas upstream becomes a merged model. This is
-a documented trade-off of using OpenAPI Generator's Rust target, not a silent
-spec change.
+| Ti Kloud concept | Meaning | OpenStack mapping (planned) |
+|---|---|---|
+| Account | Human identity with login/security settings | No direct Keystone user required for the customer; mapped internally for platform identity |
+| Organization | Billing/management boundary and member container (billing later) | May map to a Keystone domain or platform-owned grouping; decision open |
+| Membership / role | Which account belongs to an organization and what it may do | Enforced by Ti Kloud control plane; not a copy of OpenStack policy |
+| Project | Isolation and quota boundary for resources | Dedicated Keystone project (tenant) and per-project service credentials |
+| PaaS resource | Application, database or future managed service | One or more OpenStack resources orchestrated by the control plane |
+| Quota | Ti Kloud limit visible to customers | Enforced by platform and backed by OpenStack quotas where applicable |
+| Operation | Tracked asynchronous action | Control-plane workflow driving OpenStack calls; OpenStack request IDs recorded |
+| Usage | Metering/reporting records (billing later) | Derived from platform lifecycle data and OpenStack usage where available |
 
-### Reproducibility
+Every resource belongs to exactly one project. Organization-level roles do not
+automatically grant direct OpenStack access. See [`tenancy.md`](tenancy.md).
 
-- The generator version and JAR SHA-256 are pinned in `openstack-rust`.
-- The spec snapshot is committed with its source URL commit and SHA-256.
-- Generated code is committed; CI regenerates it and fails on any diff.
-- `hideGenerationTimestamp=true` and rustfmt make output deterministic.
-- Generator downloads come from the official GitHub release, are cached per
-  repository and verified by checksum.
+## Key flows
 
-## Error model
+### Sign-up and organization onboarding
 
-Every client exposes OpenAPI Generator operation errors and the console-level
-core error for auth, session, endpoint and HTTP setup. `openstack_core::ApiError`
-preserves:
+1. Visitor creates a Ti Kloud account on `console.tikloud.org` (FR/EN).
+2. Email verification and optional organization creation.
+3. Owner invites members; invitations carry roles and expiry.
+4. Owner creates a project; control plane allocates internal tenancy/quota.
 
-- HTTP status;
-- OpenStack error title and message;
-- error code when present;
-- `X-OpenStack-Request-Id` when the caller captured it.
+### Resource provisioning
 
-Authentication errors in `KeystoneAuth` parse the response body and request ID
-into `Error::Api`; missing `X-Subject-Token` becomes `Error::Protocol`. Tokens
-and passwords are redacted from `Debug` output.
+1. Customer submits an intent-level action in Console (e.g. create an
+   application/database).
+2. Console authenticates the session, checks organization/project role and
+   calls the control plane API.
+3. Control plane validates quota, creates an operation, selects internal
+   OpenStack project credentials and uses Rust clients to provision.
+4. Console shows the operation timeline and pending resource; workers poll and
+   reconcile until terminal state.
+5. Failures surface with a clear message and request ID; usage/audit records are
+   updated.
 
-## Applications
+### Billing (later)
 
-The planned `tikloud/console` application uses the clients inside a separate
-process built on Tokio, Axum, Topcoat and Toasty. It keeps tokens server-side,
-persists sessions and a refreshable inventory cache, and submits actions
-through the same typed clients. Its design is documented in
-[tikloud/console](https://github.com/tikloud/console#documentation) and
-summarized in [`console.md`](console.md).
+Usage records and plan information are designed for a later billing phase.
+No payment, invoice or pricing functionality is presented in Console/public
+docs until implemented and legally reviewed.
 
-## Architectural boundaries
+## Data boundaries
 
-1. **Generated code is replaceable.** Hand-written facades and tooling own
-   behavior; generated files only map the spec.
-2. **Core knows no service.** Service-specific URL and auth rules stay in
-   client crates.
-3. **Service clients do not know about each other.** An application composes
-   Keystone auth and service clients via `openstack-core`.
-4. **Applications do not copy generated clients.** They depend on released
-   tags.
-5. **OpenStack stays authoritative.** Caches in applications never authorize
-   actions or replace OpenStack policy.
+- **Console database:** accounts navigation data, organizations, memberships,
+  projects, operations views, preferences, sessions, encrypted tokens/secrets
+  needed by Console; no raw OpenStack credentials in browser.
+- **Control-plane database:** authoritative platform tenancy, project mappings,
+  quotas, operations, provisioning state, encrypted OpenStack service
+  credentials, usage and audit. Onboarding/membership data may be split between
+  Console identity service and control plane; decide in implementation.
+- **OpenStack:** actual infrastructure resources, Keystone projects/service
+  accounts, quotas and service state.
+- **Caches:** projections are disposable and scoped by organization/project.
+- **Data residency:** production data should be hosted in the chosen La Réunion
+  / EU environment; final topology and backup locations require legal/technical
+  approval before launch.
+
+## Repository boundaries
+
+| Repository | Layer |
+|---|---|
+| `tikloud/tikloud` | Product/architecture documentation |
+| `tikloud/console` | Console application and Console API |
+| `tikloud/landing-page` | Public discovery site |
+| `tikloud/openstack-rust` | Shared client core + tooling |
+| `tikloud/openstack-*-rs` | OpenStack service clients |
+
+A future repository may host the control plane/platform API. Until that
+decision, Console docs must keep the control-plane boundary explicit and avoid
+coupling UI code directly to OpenStack clients or credentials.
+
+## Non-functional requirements
+
+- **Security:** server-side sessions, CSRF, encrypted secrets, tenant isolation
+  tests, least-privilege service credentials, audit trails.
+- **Reliability:** durable operations, idempotent provisioning steps where
+  possible, retries with backoff, reconciliation after crashes.
+- **Observability:** structured logs with org/project/operation IDs, OpenStack
+  request IDs, queue/operation metrics, no secrets.
+- **Accessibility/performance:** Console and landing meet WCAG 2.2 AA and
+  documented performance budgets (see each repo's docs).
+- **Localization:** French/English parity for customer-facing surfaces.
+- **Compliance:** privacy/GDPR design and data-location evidence before launch.
+
+## Open architecture decisions
+
+1. Exact control-plane repository/deployment split from Console.
+2. Identity implementation: build Ti Kloud accounts in Console/identity service
+   vs adopt an OIDC provider; both must expose only Ti Kloud accounts to users.
+3. How organizations map to Keystone domains/projects and service credentials.
+4. PaaS runtime/orchestrator design (applications/containers/databases).
+5. Billing architecture and usage metering (deferred).
+6. Landing/Console hosting stack and domain/DNS ownership.
+7. Single La Réunion region topology, data-center partner, backups and DR.

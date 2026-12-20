@@ -2,17 +2,24 @@
 
 ## Principles
 
-Clients are not all released under one version. Each service client mirrors the
+Ti Kloud product surfaces, the Console and the OpenStack client foundation use
+independent version schemes. The service clients are internal platform
+building blocks and are not all released under one version: each mirrors the
 version of the corresponding upstream OpenStack service in the targeted
-OpenStack release. The shared core and the planned console are versioned
-separately.
+OpenStack release.
 
 | Artifact | Version scheme | Current |
 |---|---|---|
 | Service client `openstack-<service>` | Upstream OpenStack service version | 14 distinct versions in 2026.2; see [`repositories.md`](repositories.md) |
 | `openstack-core` / `tikloud/openstack-rust` | `<OpenStack year>.<series>.<core revision>` | `2026.2.0` |
-| Git tag / GitHub Release | `v` + package version | e.g. `v34.1.0`, `v2026.2.0` |
+| Git tag / GitHub Release (foundation) | `v` + package version | e.g. `v34.1.0`, `v2026.2.0` |
 | `tikloud/console` | Independent application SemVer; planned first release `0.1.0` | Design phase |
+| `tikloud/landing-page` | Independent version or deploy-based release | Design phase |
+| Ti Kloud product/API version | To be defined with the control plane; independent of client crate versions | Open decision |
+
+The version numbers in this document do **not** describe the availability of
+the Ti Kloud managed service. The product is pre-launch regardless of client
+release tags.
 
 OpenStack 2026.2 (Hibiscus) maps to:
 
@@ -164,6 +171,23 @@ is the newer core release.
   [`repositories.md`](repositories.md).
 - Proposed release notes and version bumps are reviewed through normal pull
   requests; the release workflow runs after merge.
+
+## Console and landing page versioning (planned)
+
+- **Console (`console.tikloud.org`)** will use independent semantic versions
+  starting at `0.1.0` for the first executable release. Its release notes must
+  list the supported control-plane API version and any client/OpenStack
+  foundation compatibility; Console versions are not OpenStack service
+  versions.
+- **Landing page (`tikloud.org`)** is a content site. It can use tag-based
+  semantic versions or deploy-based releases once implementation is chosen.
+  Every published change should pass the bilingual content/claims checklist in
+  the landing-page repository.
+- Neither product repository is included in the client release train, and
+  updating a client crate does not automatically release either product.
+- Public/control-plane API versioning will be defined with the control plane;
+  aiming for `/api/v1`-style additive evolution and explicit deprecation is
+  expected but not yet implemented.
 
 ## Workspace vs repository tags
 

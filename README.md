@@ -1,142 +1,145 @@
-# Tikloud
+# Ti Kloud
 
-Main documentation for the **Tikloud** organization: Rust software for working
-with OpenStack, including typed API clients, shared client infrastructure,
-automation and the design of a Horizon-style console.
+**English** | [Français](README.fr.md)
 
-> Tikloud is an independent organization. It is not an official OpenStack
-> project. OpenStack is a registered trademark of the OpenInfra Foundation.
+Ti Kloud is a managed **PaaS cloud provider based in La Réunion**. We are
+building a cloud platform that lets developers and organizations deploy, run
+and operate their applications and data close to home, with a French-first,
+bilingual experience and local support.
 
-## What Tikloud builds
+> **Status: pre-launch.** Ti Kloud is being designed and built. The Console,
+> landing page and public platform API do not exist as working products yet.
+> The Rust OpenStack client foundation is implemented and released; it is an
+> internal building block of the platform, not the product itself.
 
-| Area | Status | Location |
-|---|---|---|
-| **Rust clients for OpenStack APIs** | Implemented and released for 14 services | `tikloud/openstack-*-rs` repositories |
-| **Shared client foundation and generator tooling** | Implemented and released | [`tikloud/openstack-rust`](https://github.com/tikloud/openstack-rust) |
-| **Automation** | CI, spec refresh, core update, releases, Dependabot and repository protections | Per repository |
-| **Rust console** | Design documentation only; no application code yet | [`tikloud/console`](https://github.com/tikloud/console) |
+## Product surfaces
 
-The client repositories target OpenStack **2026.2 (Hibiscus)** and are versioned
-with the corresponding upstream OpenStack service versions.
+| Surface | Purpose | Location | Status |
+|---|---|---|---|
+| **Console** | Web application where customers manage their organizations, members, projects and PaaS resources | <https://console.tikloud.org> (planned) | Design phase |
+| **Landing page** | Public discovery site for prospective customers | <https://tikloud.org> (planned) | Design phase |
+| **Global documentation** | Product, platform, tenancy, security, roadmap and engineering docs | this repository | Living documentation |
+| **Platform foundation** | Rust OpenStack clients, shared core and generation tooling | `tikloud/openstack-*` | Implemented foundation |
+
+The customer-facing language is **French**, with **English** available. Public
+surfaces and product documentation are designed for both languages.
+
+## What Ti Kloud will offer
+
+The planned launch offering is a **managed PaaS** experience: customers work
+with applications, data services and projects through Ti Kloud, without having
+to operate OpenStack or raw cloud infrastructure themselves. The exact launch
+catalog and packaging are still being defined and will be documented before any
+public availability claim is made.
+
+Billing is a **later phase** of the Console. Pricing, plans, SLAs and
+certifications are not announced.
+
+## Platform architecture
+
+```text
+Customer
+   │  French / English, browser
+   ▼
+console.tikloud.org
+   │  Ti Kloud account + organization / project context
+   ▼
+Ti Kloud control plane / platform API
+   ├── accounts, organizations, memberships, invitations, roles
+   ├── projects, quotas, usage
+   ├── PaaS provisioning and operations
+   ├── audit and platform administration
+   └── encrypted service credentials
+          │
+          ▼
+OpenStack infrastructure                 Rust OpenStack client foundation
+Keystone · Nova · Neutron · Cinder · …   openstack-core + service clients
+```
+
+- Customers authenticate with **Ti Kloud accounts**, not Keystone credentials.
+- The Console is the web application where customers manage their
+  organizations and projects. It calls the Ti Kloud control plane rather than
+  exposing OpenStack directly to the browser.
+- The control plane maps organizations/projects to isolated OpenStack tenancy
+  and uses the Rust client foundation to provision and operate infrastructure.
+- The exact repository/deployment boundary between the Console backend and the
+  control plane is an implementation decision. The service boundary is part of
+  the architecture.
+- Billing, organization SSO and additional regions are later phases.
+
+See [`docs/architecture.md`](docs/architecture.md) and
+[`docs/tenancy.md`](docs/tenancy.md).
 
 ## Repository map
 
-| Repository | Purpose | Release |
-|---|---|---|
-| [`openstack-rust`](https://github.com/tikloud/openstack-rust) | `openstack-core`, OpenAPI Generator tooling, templates and reusable workflows | `v2026.2.0` |
-| [`openstack-keystone-rs`](https://github.com/tikloud/openstack-keystone-rs) | Identity API client and authentication | `v30.0.0` |
-| [`openstack-glance-rs`](https://github.com/tikloud/openstack-glance-rs) | Image API client | `v33.0.0` |
-| [`openstack-nova-rs`](https://github.com/tikloud/openstack-nova-rs) | Compute API client | `v34.1.0` |
-| [`openstack-placement-rs`](https://github.com/tikloud/openstack-placement-rs) | Placement API client | `v16.0.0` |
-| [`openstack-neutron-rs`](https://github.com/tikloud/openstack-neutron-rs) | Networking API client | `v29.0.0` |
-| [`openstack-cinder-rs`](https://github.com/tikloud/openstack-cinder-rs) | Block Storage API client | `v29.3.0` |
-| [`openstack-swift-rs`](https://github.com/tikloud/openstack-swift-rs) | Object Storage API client | `v2.38.3` |
-| [`openstack-ironic-rs`](https://github.com/tikloud/openstack-ironic-rs) | Bare Metal API client | `v39.1.0` |
-| [`openstack-octavia-rs`](https://github.com/tikloud/openstack-octavia-rs) | Load Balancer API client | `v19.0.0` |
-| [`openstack-designate-rs`](https://github.com/tikloud/openstack-designate-rs) | DNS API client | `v23.0.0` |
-| [`openstack-manila-rs`](https://github.com/tikloud/openstack-manila-rs) | Shared File Systems API client | `v23.0.2` |
-| [`openstack-barbican-rs`](https://github.com/tikloud/openstack-barbican-rs) | Key Manager API client | `v23.0.0` |
-| [`openstack-magnum-rs`](https://github.com/tikloud/openstack-magnum-rs) | Container Infrastructure Management API client | `v23.0.0` |
-| [`openstack-cyborg-rs`](https://github.com/tikloud/openstack-cyborg-rs) | Accelerator Lifecycle Management API client | `v17.0.1` |
-| [`console`](https://github.com/tikloud/console) | Design documentation for a Horizon-style console using Tokio, Axum, Topcoat and Toasty | Design phase |
-
-Detailed descriptions, dependencies and ownership are in
-[`docs/repositories.md`](docs/repositories.md).
-
-## Architecture at a glance
-
-```text
-                      ┌──────────────────────────────────────┐
-  Applications        │  tikloud/console (planned)           │
-  and services        │  Topcoat + Axum + Toasty + Tokio     │
-                      └──────────────────┬───────────────────┘
-                                         │
-                      ┌──────────────────▼───────────────────┐
-  Service clients     │  openstack-nova / glance / neutron   │
-                      │  keystone / cinder / ...             │
-                      └──────────────────┬───────────────────┘
-                                         │
-                      ┌──────────────────▼───────────────────┐
-  Shared foundation   │  openstack-core                      │
-                      │  sessions · tokens · catalog · errors │
-                      └──────────────────┬───────────────────┘
-                                         │ HTTPS
-                                         ▼
-                              OpenStack service APIs
-```
-
-`openstack-core` owns transport-independent session, token-provider, catalog,
-endpoint and error primitives. Each service repository adds generated
-OpenAPI models/operations plus a small hand-written facade. The console is a
-separate planned application that composes those clients with Axum, Topcoat and
-Toasty.
-
-See [`docs/architecture.md`](docs/architecture.md).
-
-## Using the clients
-
-Client crates are distributed through GitHub tags, not crates.io. A consumer
-adds `openstack-core` plus the service clients it needs:
-
-```toml
-[dependencies]
-openstack-core = { git = "https://github.com/tikloud/openstack-rust", tag = "v2026.2.0" }
-openstack-keystone = { git = "https://github.com/tikloud/openstack-keystone-rs", tag = "v30.0.0" }
-openstack-nova = { git = "https://github.com/tikloud/openstack-nova-rs", tag = "v34.1.0" }
-openstack-glance = { git = "https://github.com/tikloud/openstack-glance-rs", tag = "v33.0.0" }
-```
-
-`openstack-keystone` provides `KeystoneAuth` for password and
-application-credential authentication. Other clients use a shared
-`Session`/`TokenProvider` from `openstack-core`; they do not depend on the
-generated Keystone crate. Examples and service-specific endpoint notes are in
-each client repository's README.
+| Repository | Role |
+|---|---|
+| [`tikloud/tikloud`](https://github.com/tikloud/tikloud) | Global Ti Kloud documentation (this repository) |
+| [`tikloud/console`](https://github.com/tikloud/console) | Design documentation for `console.tikloud.org` |
+| [`tikloud/landing-page`](https://github.com/tikloud/landing-page) | Design documentation for the Ti Kloud landing page |
+| [`tikloud/openstack-rust`](https://github.com/tikloud/openstack-rust) | Shared `openstack-core`, generation tooling and workflows |
+| [`tikloud/openstack-keystone-rs`](https://github.com/tikloud/openstack-keystone-rs) | Keystone API client used by the platform |
+| [`tikloud/openstack-glance-rs`](https://github.com/tikloud/openstack-glance-rs) | Glance API client |
+| [`tikloud/openstack-nova-rs`](https://github.com/tikloud/openstack-nova-rs) | Nova API client |
+| [`tikloud/openstack-placement-rs`](https://github.com/tikloud/openstack-placement-rs) | Placement API client |
+| [`tikloud/openstack-neutron-rs`](https://github.com/tikloud/openstack-neutron-rs) | Neutron API client |
+| [`tikloud/openstack-cinder-rs`](https://github.com/tikloud/openstack-cinder-rs) | Cinder API client |
+| [`tikloud/openstack-swift-rs`](https://github.com/tikloud/openstack-swift-rs) | Swift API client |
+| [`tikloud/openstack-ironic-rs`](https://github.com/tikloud/openstack-ironic-rs) | Ironic API client |
+| [`tikloud/openstack-octavia-rs`](https://github.com/tikloud/openstack-octavia-rs) | Octavia API client |
+| [`tikloud/openstack-designate-rs`](https://github.com/tikloud/openstack-designate-rs) | Designate API client |
+| [`tikloud/openstack-manila-rs`](https://github.com/tikloud/openstack-manila-rs) | Manila API client |
+| [`tikloud/openstack-barbican-rs`](https://github.com/tikloud/openstack-barbican-rs) | Barbican API client |
+| [`tikloud/openstack-magnum-rs`](https://github.com/tikloud/openstack-magnum-rs) | Magnum API client |
+| [`tikloud/openstack-cyborg-rs`](https://github.com/tikloud/openstack-cyborg-rs) | Cyborg API client |
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [`docs/README.md`](docs/README.md) | Documentation index and audience |
-| [`docs/repositories.md`](docs/repositories.md) | Repository catalog, packages, releases and dependency relationships |
-| [`docs/architecture.md`](docs/architecture.md) | Client stack layering, authentication, generation and console context |
-| [`docs/openstack-support.md`](docs/openstack-support.md) | Supported OpenStack release, covered services, spec provenance and exclusions |
-| [`docs/versioning.md`](docs/versioning.md) | Per-service versioning, release validation, tags and client revisions |
-| [`docs/development.md`](docs/development.md) | Local builds, regeneration, adding services, testing and workflow pins |
-| [`docs/automation.md`](docs/automation.md) | CI, spec updates, core updates, releases, Dependabot and branch protections |
-| [`docs/console.md`](docs/console.md) | Console summary and link to its canonical documentation |
-| [`docs/security.md`](docs/security.md) | Security model, repository hardening, credentials and supply chain |
-| [`docs/roadmap.md`](docs/roadmap.md) | Current state, next steps and deferred scope |
-| [`docs/decisions/0001-organization-documentation.md`](docs/decisions/0001-organization-documentation.md) | Why this repository holds organization-level docs and `console` holds its own |
-| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting |
+| [`docs/README.md`](docs/README.md) | Documentation index and reading paths |
+| [`docs/product.md`](docs/product.md) · [Français](docs/product.fr.md) | Ti Kloud vision, customers, managed PaaS and open product decisions |
+| [`docs/architecture.md`](docs/architecture.md) | Console, control plane, OpenStack infrastructure and client foundation |
+| [`docs/tenancy.md`](docs/tenancy.md) | Accounts, organizations, roles, projects, quotas and resources |
+| [`docs/security-compliance.md`](docs/security-compliance.md) | Security model, data location, GDPR and compliance status |
+| [`docs/console.md`](docs/console.md) | Summary of the Console and link to its canonical docs |
+| [`docs/landing-page.md`](docs/landing-page.md) | Summary of the Ti Kloud discovery site |
+| [`docs/repositories.md`](docs/repositories.md) | Repository catalog, client versions and dependencies |
+| [`docs/openstack-support.md`](docs/openstack-support.md) | OpenStack 2026.2 foundation coverage and spec provenance |
+| [`docs/versioning.md`](docs/versioning.md) | Client, core, Console and landing versioning |
+| [`docs/development.md`](docs/development.md) | Client/tooling engineering and future product repo development |
+| [`docs/automation.md`](docs/automation.md) | Client foundation CI, bots, releases and protections |
+| [`docs/roadmap.md`](docs/roadmap.md) | Current state, delivery phases and known gaps |
+| [`docs/decisions/`](docs/decisions/) | Architecture and documentation decision records |
+| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting and scope |
 
-Per-service details remain in each service repository, especially its README,
-pinned spec and generation configuration. Console design details live in
-[`tikloud/console`](https://github.com/tikloud/console), not here.
+## Language policy
 
-## Current status
-
-As of 19 December 2026:
-
-- 14 service clients and the shared foundation are public, CI-green and
-  released for OpenStack 2026.2.
-- Each service release uses its upstream OpenStack service version (for example
-  Nova `v34.1.0`, Keystone `v30.0.0`). The shared foundation is `v2026.2.0`.
-- Spec refresh, core update and release workflows are operational; the first
-  automatic spec-update pull request was verified.
-- Branch protection, Dependabot alerts, automated security fixes, secret
-  scanning and push protection are enabled on the client repositories.
-- `tikloud/console` contains design documentation only; implementation starts
-  after its compatibility spike.
-
-See [`docs/roadmap.md`](docs/roadmap.md) for what comes next.
+- **Customer-facing surfaces** — landing page, Console UI, onboarding, legal
+  notices and product documentation — are designed for **French and English**,
+  with French as the default for the La Réunion audience.
+- **Global product documentation** is available in French and English; the
+  product overview is published in both languages.
+- **Engineering documentation** for the OpenStack client foundation is
+  English-first technical material. Customer-facing feature claims must still
+  be reviewed in both languages.
+- Translations are versioned with the source; an out-of-date translation must
+  not introduce claims that are absent from the current product documentation.
 
 ## Contributing and security
 
-- Read [`docs/development.md`](docs/development.md) before changing generated
-  clients or shared workflows.
-- Do not hand-edit generated files under `src/apis` or `src/models`; change the
-  spec normalization, generator configuration or hand-written facade instead.
+- Product decisions and public claims are recorded in this documentation before
+  they appear on the landing page or Console.
 - Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
+- Do not put credentials, customer data or private infrastructure details in
+  documentation or examples.
+
+## Legal
+
+Ti Kloud is an independent project and is not an official OpenStack project.
+OpenStack is a registered trademark of the OpenInfra Foundation. “La Réunion”
+refers to the French overseas department and outermost region in the Indian
+Ocean where Ti Kloud is based.
 
 ## License
 

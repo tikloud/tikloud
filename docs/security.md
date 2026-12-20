@@ -1,4 +1,4 @@
-# Security practices
+# Platform foundation security practices
 
 ## Reporting
 
@@ -8,9 +8,15 @@ maintainers privately through the `tikloud` organization.
 
 ## Scope
 
-This document covers the client libraries, shared foundation, tooling and
-repository settings. The planned console's threat model and controls are in
+This document covers the Rust client foundation, generator tooling and
+repository settings used to build the Ti Kloud platform. Product-level security
+and compliance are in [`security-compliance.md`](security-compliance.md); the
+Console's threat model is in
 [tikloud/console authentication and security](https://github.com/tikloud/console/blob/main/docs/authentication-security.md).
+
+The OpenStack clients are infrastructure building blocks. Customer-facing Ti
+Kloud services must not expose Keystone credentials or raw OpenStack tokens;
+those controls are owned by the Console and control plane.
 
 ## Credential and token handling in clients
 
@@ -101,18 +107,20 @@ should be documented and followed by re-enabling protection.
 5. Document security-relevant changes in release notes without revealing
    exploit details before users can update.
 
-## Console security (planned)
+## Console and control-plane security (planned)
 
-The console documentation covers:
+The Console documentation covers:
 
-- server-side Keystone login, opaque sessions and session rotation;
-- CSRF/Origin protections and secure cookie attributes;
-- AEAD encryption of persisted credentials with externally supplied keys;
-- session/project/cloud isolation predicates;
-- request ID and redacted audit logging;
-- SSRF controls for administrator-registered cloud endpoints;
-- secret canary tests;
-- opt-in-only live cloud tests.
+- Ti Kloud account sign-up/login, email verification, password reset and secure
+  server-side sessions (customers do not log in with Keystone);
+- CSRF/Origin protections, secure cookie attributes and rate limiting;
+- organization/project role enforcement and cross-tenant isolation tests;
+- encrypted service credentials held only by the control plane, never sent to
+  browsers;
+- request ID and redacted audit logging without passwords/tokens;
+- secret canary tests and opt-in-only live tests.
 
-No console code or credential handling exists yet, so none of those controls
-should be assumed present until implemented and tested.
+No Console or control-plane code exists yet, so none of those controls should be
+assumed present until implemented and tested. Full product security/compliance
+goals are in [`security-compliance.md`](security-compliance.md); the Console
+threat model is in `tikloud/console`.

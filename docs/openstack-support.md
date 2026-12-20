@@ -1,12 +1,21 @@
-# OpenStack support
+# OpenStack foundation support
+
+## Role in Ti Kloud
+
+Ti Kloud is a managed PaaS provider; OpenStack is the infrastructure substrate
+behind the Ti Kloud control plane. The 14 Rust clients documented here are the
+platform foundation used to talk to OpenStack—not the customer-facing Ti Kloud
+API. Customers manage organizations, projects and PaaS resources through the
+Console; they do not receive OpenStack credentials.
 
 ## Target release
 
-The Tikloud client set targets **OpenStack 2026.2 (Hibiscus)**.
+The Ti Kloud OpenStack client foundation targets **OpenStack 2026.2
+(Hibiscus)**.
 
 Coverage is defined by the services that:
 
-1. appear in the OpenStack components catalog, and
+1. appear in the OpenStack components catalog selected for the foundation, and
 2. have a machine-readable OpenAPI specification produced from the service
    source by OpenStack's `openstack-codegenerator` project.
 

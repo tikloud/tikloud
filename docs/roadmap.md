@@ -1,142 +1,159 @@
 # Roadmap and current state
 
-**As of 19 December 2026**
+**As of 20 December 2026**
 
-## Completed
+Ti Kloud is pre-launch. This roadmap separates the implemented OpenStack client
+foundation from the product work still required to operate a managed PaaS
+provider.
 
-- Shared `openstack-core` crate with sessions, token providers, catalog endpoint
-  resolution, project-scoped URL handling and OpenStack error parsing.
-- OpenAPI Generator toolchain pinned to 7.28.0, with deterministic spec
-  normalization and reproducible regeneration.
-- Fourteen service client repositories covering all components from the selected
-  OpenStack components list that had upstream OpenAPI specs:
+## Current state
+
+### Implemented
+
+- `openstack-core`: sessions, token providers, catalog endpoint discovery,
+  project-scoped URL handling and OpenStack error parsing.
+- Pinned OpenAPI Generator 7.28.0 toolchain with deterministic normalization,
+  regeneration drift checks and reusable CI/spec-update/core-update/release
+  workflows.
+- 14 service clients targeting OpenStack 2026.2 (Hibiscus), versioned with their
+  upstream service versions and released through GitHub Releases:
   Keystone, Glance, Nova, Placement, Neutron, Cinder, Swift, Ironic, Octavia,
   Designate, Manila, Barbican, Magnum and Cyborg.
-- Keystone authentication facade: password and application credentials,
-  `X-Subject-Token` capture, caching, refresh leeway, invalidation and mock
-  tests.
-- Service-specific endpoint handling for Nova/Cinder project paths, Swift
-  account paths and Manila's versioned endpoints.
-- Per-push/pull-request CI across all 15 code repositories, including
-  regeneration drift checks, format, Clippy, tests and docs.
-- Weekly and manual spec-update workflows with tested automation branches and
-  automatic pull request creation.
-- Core dependency update workflows for Git-pinned `openstack-core`.
-- Per-service versioning matching OpenStack 2026.2 service versions, validated
-  by release workflows and backed by GitHub Releases.
-- Repository protections, Dependabot configuration, alerts, automated security
-  fixes, secret scanning and push protection.
-- Console design documentation in `tikloud/console` and organization-level
-  documentation in this repository.
+- Keystone authentication facade and service-specific endpoint handling.
+- Repository protections, Dependabot, security alerts, secret scanning and
+  automatic spec-update pull requests.
 
-## Near-term priorities
+The client foundation is an internal building block. Its existence does not
+mean the Ti Kloud PaaS or Console is available.
 
-### 1. Console compatibility spike and first slice
+### Design only
 
-The console is the next major deliverable. Start only after the spike in
-[tikloud/console development](https://github.com/tikloud/console/blob/main/docs/development.md)
-establishes:
+- Ti Kloud product definition and tenancy documented in this repository.
+- Console at `console.tikloud.org` (in `tikloud/console`).
+- Landing page at `tikloud.org` (in `tikloud/landing-page`).
+- Bilingual French/English product and public copy outlines.
 
-- Topcoat/Axum route composition and shared middleware;
-- Toasty sessions on SQLite and PostgreSQL;
-- OpenStack client login/refresh integration;
-- asset pipeline constraints.
+### Open decisions
 
-Then implement foundation, read-only inventory and the first actions as scoped
-in the [console product scope](https://github.com/tikloud/console/blob/main/docs/product-scope.md).
+- Exact launch PaaS catalog and service names.
+- Control-plane repository/deployment boundary.
+- Ti Kloud account/identity implementation and organization-to-OpenStack
+  tenancy mapping.
+- Hosting/data-center and backup topology in La Réunion/EU.
+- Legal entity, pricing, plans, SLAs and certifications.
 
-### 2. OpenStack 2026.2 spec conformance audit
+## Phase 1 — Product foundation and public explanation
 
-The current snapshots are pinned from `gtema/openstack` codegen output and
-labelled with the 2026.2 service versions. A focused audit should confirm the
-spec versions and behavior against OpenStack 2026.2, especially for Nova,
-Neutron, Cinder and Swift where paths, microversions and streaming matter most.
-Any refreshed snapshot goes through the normal spec-update/review process.
+**Goal:** agree what Ti Kloud sells, to whom and how it is described.
 
-### 3. High-level client ergonomics
+- [x] Document Ti Kloud mission, target customers and managed PaaS direction.
+- [x] Document organization/project tenancy, roles and planned resource model.
+- [x] Define Console and landing-page scope and bilingual FR/EN approach.
+- [x] Record security/data-location design goals and compliance non-claims.
+- [ ] Decide exact launch PaaS catalog, names and customer-facing capability
+      boundaries.
+- [ ] Decide legal entity, terms, privacy policy/DPA and contact/waitlist
+      destination.
+- [ ] Confirm domains (`tikloud.org`, `console.tikloud.org`) and DNS ownership.
+- [ ] Choose landing-page stack/hosting and Console compatibility-spike scope.
 
-Generated APIs are complete but low-level. Useful facade additions include:
+## Phase 2 — Console and control-plane foundation
 
-- typed convenience methods for the common console operations in Nova, Glance,
-  Neutron and Cinder;
-- explicit microversion configuration helpers (default header and negotiation
-  utilities) where services need it;
-- streaming helpers for Glance/Swift/Barbican uploads and downloads, with size
-  and timeout guidance;
-- pagination helpers where service envelopes differ;
-- additional retry/backoff helpers for read-only calls (never blind retries of
-  mutating calls).
+**Goal:** a user can create a Ti Kloud account, organization and project.
 
-Facade methods should live in the client crates so all consumers benefit.
+- Identity: Ti Kloud accounts, email verification, login/logout, password reset,
+  session security, French/English preferences.
+- Organizations: create organization, invitations, membership roles, audit.
+- Projects: create/switch projects, quota placeholders, project overview and
+  activity.
+- Control-plane boundary: decide Console BFF vs separate control-plane service;
+  implement API boundary and encrypted service credentials.
+- Infrastructure mapping: provision isolated OpenStack project/tenancy and
+  scoped service credentials per Ti Kloud project.
+- Console UI shell (Topcoat/Axum) and compatibility spike for sessions,
+  Toasty/SQLite/PostgreSQL and deployment at `console.tikloud.org`.
+- No billing, no raw OpenStack resource pages, no customer Keystone UX.
 
-### 4. Live conformance and smoke tests
+## Phase 3 — Managed PaaS MVP
 
-Add opt-in workflows or documented local harnesses against a disposable
-OpenStack cloud for the core services. Pull-request CI remains mock-only. Store
-any cloud credentials only as protected environment secrets and prefer
-read-only smoke checks unless resources are disposable.
+**Goal:** deliver the first real PaaS capabilities through the Console.
 
-### 5. Core/streaming improvements
+The catalog is not final. Candidate deliverables:
 
-Evaluate `openstack-core` additions needed by the console:
+- applications/containers deployed through an intent-level workflow;
+- managed database service(s) with lifecycle, connection info and operations;
+- quotas and usage visibility per project;
+- asynchronous operations with timeline, errors and request IDs;
+- backup/restore and scaling only where the chosen service supports them;
+- bilingual UI, emails and product docs;
+- audit, admin/support tooling and operational runbooks.
 
-- streaming request/response support compatible with generated clients;
-- session-scoped client caching without rebuilding HTTP clients unnecessarily;
-- structured token refresh invalidation workflows;
-- richer endpoint discovery/version discovery if deployments need it.
+Before release, define the service catalog, limits, pricing/availability status
+and customer-facing docs.
 
-## Later
+## Phase 4 — Public launch surfaces
 
-### Additional OpenStack services
+- Build and deploy the bilingual landing page at `tikloud.org`.
+- Publish product docs, FAQ, contact/waitlist or Console CTAs reflecting real
+  availability.
+- Launch `console.tikloud.org` with onboarding for the supported PaaS catalog.
+- Publish status/incident communication, terms/privacy documents and support
+  channels.
+- Measure accessibility/performance and verify all claims/links.
 
-Add clients when a maintained OpenAPI spec is available and there is concrete
-demand:
+## Phase 5 — Billing and account growth (later)
 
-- Watcher (spec exists in codegenerator data but was outside the selected
-  components list);
-- any of Zun, Heat, Mistral, Zaqar, Blazar, Aodh, Trove, Freezer, Masakari,
-  Storlets or other projects that gain usable specs;
-- services listed outside the initial components page if explicitly selected.
+- Plans, subscriptions, payment methods, invoices and usage-based billing as
+  decided.
+- Quota increases, trial/free tier if offered.
+- Organization billing roles and notifications.
 
-### Console service modules
+## Phase 6 — Expansion (later)
 
-After the core five services are stable, add console modules for Octavia,
-Ironic, Designate, Manila, Barbican, Magnum, Cyborg and Swift as outlined in the
-console product scope.
+- Organization SSO/OIDC/SAML and advanced MFA.
+- More managed services (caches, queues, object storage, etc.) driven by
+  customer demand.
+- Additional regions/zones and disaster recovery.
+- Public automation API/CLI/SDK for Ti Kloud (separate from the internal
+  OpenStack client foundation).
+- Organization-level reporting, budgets, alerts and exports.
 
-### Distribution
+## Known gaps and risks
 
-The packages are currently consumed only through GitHub tags. Publishing to
-crates.io is intentionally deferred until the API surface and release process
-stabilize. Any future publication needs names, ownership, versioning and
-supply-chain review.
-
-## Known limitations and gaps
-
-- **OpenAPI Generator limitations:** `anyOf`/`allOf`/union flattening means
-  microversion-discriminated variants are not preserved as Rust sum types.
-  Operations and fields remain represented, but callers may need to handle
-  broader optional fields.
-- **Generated surface naming:** OpenAPI Generator derives long, literal names
-  from OpenStack operation IDs and paths; the facades do not yet hide all of
-  them.
-- **Spec provenance:** snapshots come from a third-party mirror of code
-  generator output, not an official per-release OpenStack artifact.
-- **No live-cloud CI:** all tests are compile/mock based by default.
-- **No crates.io releases:** consumers must use Git tags.
-- **Tooling languages:** generation uses a Java JAR and Python helper scripts;
-  the produced libraries are Rust, but the build pipeline is polyglot.
-- **Topcoat maturity:** the planned console depends on experimental Topcoat
-  APIs; its UI layer is deliberately isolated to contain upgrade risk.
-- **No central docs site yet:** documentation is Markdown across repositories
-  and this organization repository.
-- **Branch protection admin bypass:** administrators can bypass in an emergency;
-  team policy should require review and restore protection after any bypass.
+- **No control-plane or Console code exists yet.** The largest delivery risk is
+  turning the tenancy, identity and provisioning architecture into a secure
+  multi-tenant service.
+- **Catalog/pricing undefined.** Landing and Console copy must not invent
+  offerings or prices.
+- **Data residency needs validation.** La Réunion hosting, backups, support
+  access and legal terms need concrete partners and review before public
+  commitments.
+- **Topcoat/Toasty maturity.** Console UI and persistence rely on evolving
+  pre-1.0/young libraries; isolate UI behind the web layer and run the
+  compatibility spike.
+- **OpenStack client gaps.** Generated APIs flatten union types and do not yet
+  provide all high-level orchestration needed by provisioning; add facade
+  methods in client repos where useful.
+- **Spec provenance.** Current snapshots are pinned from codegen output;
+  conformance with real 2026.2 deployments needs live/opt-in testing.
+- **No live-cloud CI or production operations yet.** No SLA, uptime history or
+  support commitments exist.
+- **Bilingual content debt.** Every customer-facing feature and legal text must
+  ship with both French and English reviewed versions.
 
 ## Not planned
 
 - Reimplementing OpenStack services as a Rust control plane.
-- Horizon dashboard plugin compatibility.
+- Exposing raw OpenStack dashboards/credentials as the customer product.
+- Horizon plugin compatibility.
+- Launching multiple regions before the La Réunion base is proven.
+- Announcing unearned certifications, SLAs or official OpenStack affiliation.
 - Auto-merging spec, dependency or Topcoat upgrade PRs.
-- Running live OpenStack credentials in pull-request CI.
-- Generating clients for services without a reviewable specification.
+
+## Immediate next steps
+
+1. Review and approve the Ti Kloud product/tenancy/security documents.
+2. Decide the control-plane boundary and Ti Kloud identity approach.
+3. Confirm the launch PaaS catalog candidates and legal entity/contact
+   destination.
+4. Choose landing hosting/stack and start the Console compatibility spike.

@@ -1,46 +1,43 @@
-# ADR 0001: Organization documentation boundary
+# ADR 0001: Global documentation boundary
 
-- **Status:** Accepted
+- **Status:** Accepted (updated 2026-12-20)
 - **Date:** 2026-12-19
 
 ## Context
 
-The organization has a growing set of repositories: shared tooling/core,
-fourteen generated service clients and a planned console application. The
-repository `tikloud/tikloud` shares its name with the organization and is the
-natural home for organization-wide documentation. The console repository also
-maintains detailed design documents for its own architecture and planned
-implementation.
+Ti Kloud is a managed PaaS cloud provider based in La Réunion. Its documentation
+spans global product/platform docs, a customer Console, a public landing page
+and an implemented Rust OpenStack client foundation.
 
-Copying console design documents into `tikloud/tikloud` would create two copies
-that drift and blur which repository owns product-specific decisions. Keeping
-all documentation only in product repositories would leave no single map of the
-organization's repositories, versioning and automation.
+`tikloud/tikloud` shares its name with the organization and is the natural home
+for global project documentation. The Console and landing page maintain detailed
+design documentation for their own surfaces. Copying those documents into
+`tikloud/tikloud` would create drift and blur ownership; keeping everything only
+in product repos would leave no unified product, tenancy, security and roadmap
+reference.
 
 ## Decision
 
-1. **`tikloud/tikloud` holds the main organization documentation:**
-   repository catalog, cross-repository architecture, OpenStack release support,
-   release/versioning rules, development and automation guides, security
-   practices and roadmap.
-2. **Each service repository owns its service-specific documentation:**
-   usage, examples, endpoint notes and its pinned spec/provenance.
-3. **`tikloud/console` owns console product and design documentation.**
-   `tikloud/tikloud` only summarizes the console and links to the canonical
-   documents.
-4. Organization documents link to external repositories using absolute GitHub
-   URLs and avoid duplicating service-specific details.
-5. The earlier mirrored copy of the console docs in `tikloud/tikloud` was
-   removed when the main organization documentation was introduced.
+1. **`tikloud/tikloud` holds the global Ti Kloud documentation:** product
+   vision, platform architecture, tenancy, security/compliance, public-surface
+   summaries, repository catalog, client foundation support/versioning,
+   engineering guides and roadmap.
+2. **`tikloud/console` owns Console product and design documentation** for
+   `console.tikloud.org`; `tikloud/tikloud` summarizes and links to it.
+3. **`tikloud/landing-page` owns landing-page content/design documentation**
+   for `tikloud.org`; `tikloud/tikloud` summarizes and links to it.
+4. **Service repositories own service-specific client documentation.**
+5. Product facts (catalog, pricing, status, legal wording) are recorded in
+   global docs before appearing on public surfaces.
+6. Organization docs use absolute GitHub URLs for cross-repository links and do
+   not duplicate service-specific usage.
 
 ## Consequences
 
-- Readers have one starting point for how repositories relate and how releases
-  work.
-- Console design changes require updates only in `tikloud/console`; only major
-  status/roadmap changes need synchronization with the organization summary.
-- Cross-repository changes (new service, release policy, automation change) must
-  update the relevant organization document in the same change window.
-- Service READMEs remain authoritative for service-specific usage.
-- Links across repositories may break if repositories are renamed or made
-  private; the organization docs should be updated with such changes.
+- Readers have one starting point for what Ti Kloud is and how its repositories
+  relate.
+- Console/landing design updates happen in their repos; product/roadmap changes
+  must propagate to the global summary and public-surface maintenance
+  checklists.
+- Public claims require review in both French and English.
+- Service READMEs remain authoritative for client usage.

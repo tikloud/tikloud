@@ -8,11 +8,13 @@ how they fit into the Ti Kloud platform. All are Apache-2.0.
 | Repository | Role | Status |
 |---|---|---|
 | [`tikloud/tikloud`](https://github.com/tikloud/tikloud) | Global Ti Kloud product, platform, tenancy, security and engineering documentation | Living docs |
-| [`tikloud/console`](https://github.com/tikloud/console) | Customer Console for `console.tikloud.org`: organizations, members, projects and PaaS resources | Design docs only |
-| [`tikloud/landing-page`](https://github.com/tikloud/landing-page) | Public Ti Kloud discovery site (planned `tikloud.org`) | Design docs only |
+| [`tikloud/console`](https://github.com/tikloud/console) | Topcoat customer web application for `console.tikloud.org`: organizations, members, projects and PaaS resources | Design docs only |
+| [`tikloud/landing-page`](https://github.com/tikloud/landing-page) | Public Ti Kloud discovery site (planned `tikloud.org`; static or Topcoat) | Design docs only |
+| Ti Kloud REST API services (Axum + Toasty) | Platform identity, tenancy, provisioning, operations, usage and audit API consumed by Console | Repository/name TBD |
 
-The Console and landing page will receive independent application versions and
-CI when implementation begins. They are not described as OpenStack clients.
+The Console Topcoat web app, landing page and future Axum REST API services will
+receive independent application versions and CI when implementation begins.
+They are not described as OpenStack clients.
 
 ## Platform foundation
 
@@ -22,8 +24,8 @@ CI when implementation begins. They are not described as OpenStack clients.
 - **Release:** `v2026.2.0`
 - **Crate:** `openstack-core`
 
-`openstack-core` is used by the future Ti Kloud control plane to talk to
-OpenStack. It provides:
+`openstack-core` is used by the future Axum Ti Kloud REST API services
+(control plane) to talk to OpenStack. Topcoat never calls OpenStack directly. It provides:
 
 - `Session` with service-catalog endpoint discovery, interface/region selection
   and endpoint overrides;
@@ -98,7 +100,7 @@ openstack-barbican-rs ─┤
 openstack-magnum-rs ───┤
 openstack-cyborg-rs ───┘
 
-Future control plane ──► selected clients + openstack-core
+Axum REST API services ──► selected clients + openstack-core
 ```
 
 - A future Ti Kloud control plane is the expected consumer of the clients for

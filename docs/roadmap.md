@@ -66,12 +66,18 @@ mean the Ti Kloud PaaS or Console is available.
 - Organizations: create organization, invitations, membership roles, audit.
 - Projects: create/switch projects, quota placeholders, project overview and
   activity.
-- Control-plane boundary: decide Console BFF vs separate control-plane service;
-  implement API boundary and encrypted service credentials.
+- REST API services: create the Axum API service(s) and Toasty/PostgreSQL models
+  for identity, organizations, projects, quotas and operations; implement
+  service authentication and encrypted service credentials.
+- Topcoat web application: Console pages/forms/sessions/CSRF consuming the Axum
+  REST API; separate compatibility spike for browser sessions, CSRF, i18n and
+  deployment at `console.tikloud.org`.
+- Topcoat↔Axum login/context protocol and browser-session storage decision.
 - Infrastructure mapping: provision isolated OpenStack project/tenancy and
   scoped service credentials per Ti Kloud project.
-- Console UI shell (Topcoat/Axum) and compatibility spike for sessions,
-  Toasty/SQLite/PostgreSQL and deployment at `console.tikloud.org`.
+- No Console BFF/domain database: Topcoat owns no domain tables and does not
+  call OpenStack directly; no billing, no raw OpenStack resource pages, no
+  customer Keystone UX.
 - No billing, no raw OpenStack resource pages, no customer Keystone UX.
 
 ## Phase 3 — Managed PaaS MVP
@@ -156,4 +162,5 @@ and customer-facing docs.
 2. Decide the control-plane boundary and Ti Kloud identity approach.
 3. Confirm the launch PaaS catalog candidates and legal entity/contact
    destination.
-4. Choose landing hosting/stack and start the Console compatibility spike.
+4. Choose landing hosting/stack, define the Axum REST API contract and start
+   separate Topcoat and Axum/Toasty compatibility spikes.

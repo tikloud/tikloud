@@ -165,8 +165,9 @@ Properties:
 - Dependabot PRs trigger CI normally.
 - `Cargo.toml` is hand-owned, so dependency bumps survive regeneration; the
   generator only replaces `src/apis` and `src/models`.
-- Major version bumps (especially Topcoat/Toasty/Axum in the future console)
-  should be reviewed and upgraded deliberately.
+- Major version bumps (especially Topcoat in the future Console web app and
+  Axum/Toasty in the future REST API services) should be reviewed and upgraded
+  deliberately.
 - Dependabot alerts, automated security fixes, secret scanning and push
   protection are enabled in repository settings.
 - An organization-level Dependabot security update policy may open PRs for

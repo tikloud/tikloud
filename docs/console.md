@@ -15,15 +15,19 @@ authenticated product surface for Ti Kloud.
   switch projects, view quotas/usage and deploy/manage PaaS resources.
 - Bilingual **French + English**, with French as the default customer
   experience.
-- A Topcoat/Tokio web front end backed by Axum APIs and Ti Kloud control-plane
-  services; OpenStack is not exposed directly to customers.
+- A **Topcoat** web application that calls the Ti Kloud **Axum REST API**
+  services server-side. Topcoat owns pages, forms, browser sessions and CSRF;
+  Axum owns identity/tenancy/provisioning logic and Toasty persistence.
+  OpenStack is not exposed directly to customers, and Topcoat has no domain
+  database tables.
 
 ## What the Console is not
 
 - Not a generic Horizon clone or raw OpenStack dashboard where users log in with
   Keystone credentials.
-- Not the Ti Kloud control plane or public automation API; it calls the control
-  plane through a service boundary.
+- Not the Ti Kloud REST API/control plane or public automation API; it calls the
+  Axum REST API services over HTTP with service authentication. It is not a BFF
+  bundled inside the API process.
 - Not a billing system in the first release; billing is a later phase.
 - Not implemented yet—do not treat any Console URL, feature or screenshot as
   available until the repository and product docs say otherwise.
